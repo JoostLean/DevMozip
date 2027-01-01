@@ -1,5 +1,6 @@
 // 편집 프로그램·카메라가 이미지에 넣은 설명 정보(XMP 등)를 뺀다.
-// 배포 주소(is-a.dev)의 Cloudflare 보안 규칙이 이 정보가 든 업로드를 403으로 막는다.
+// 배포 주소(is-a.dev)의 Cloudflare 보안 규칙이 이 정보 때문에 업로드를 403으로 막는 경우를 줄인다.
+// 이 정보가 없어도 이미지 데이터가 규칙에 걸리면 막힐 수 있다(docs/profile-local-images.md).
 // 다시 압축하지 않고 해당 구역만 빼므로 화질은 그대로다. 사진 방향(EXIF)과 색상 정보(ICC)는 남긴다.
 
 const text = (bytes: Uint8Array, start: number, length: number) => String.fromCharCode(...bytes.subarray(start, start + length));
@@ -79,12 +80,41 @@ function stripWebp(bytes: Uint8Array) {
     return result;
 }
 
+function stripGif(bytes: Uint8Array) {
+    const colors = (flags: number) => flags & 0x80 ? 3 * 2 ** ((flags & 7) + 1) : 0;
+    // 길이가 앞에 붙은 묶음이 0이 나올 때까지 이어진다.
+    const blocksEnd = (start: number) => {
+        let at = start;
+        while (at < bytes.length && bytes[at] !== 0) at += bytes[at] + 1;
+        return at + 1;
+    };
+    let at = 13 + colors(bytes[10]);
+    const parts = [bytes.subarray(0, at)];
+    while (at < bytes.length) {
+        // 움직이는 이미지의 끝
+        if (bytes[at] === 0x3b) { parts.push(bytes.subarray(at, at + 1)); return join(parts); }
+        let end: number, keep = true;
+        if (bytes[at] === 0x21) {
+            end = blocksEnd(at + 2);
+            keep = bytes[at + 1] !== 0xfe && !(bytes[at + 1] === 0xff && text(bytes, at + 3, 11) === 'XMP DataXMP');
+        } else if (bytes[at] === 0x2c) end = blocksEnd(at + 11 + colors(bytes[at + 9]));
+        else return null;
+        if (end > bytes.length) return null;
+        if (keep) parts.push(bytes.subarray(at, end));
+        at = end;
+    }
+    return null;
+}
+
 /** 형식을 알 수 없거나 구조가 깨진 파일은 원본을 그대로 돌려준다. 형식 검사는 서버가 한다. */
 export async function stripImageMetadata(file: File): Promise<File> {
-    const bytes = new Uint8Array(await file.arrayBuffer());
+    const buffer = await file.arrayBuffer().catch(() => null);
+    if (!buffer) return file; // 읽지 못하는 파일의 오류는 이전처럼 전송 단계에서 안내한다.
+    const bytes = new Uint8Array(buffer);
     let result: Uint8Array<ArrayBuffer> | null = null;
     if (bytes[0] === 0xff && bytes[1] === 0xd8) result = stripJpeg(bytes);
     else if (text(bytes, 0, 8) === '\x89PNG\r\n\x1a\n') result = stripPng(bytes);
     else if (bytes.length >= 12 && text(bytes, 0, 4) === 'RIFF' && text(bytes, 8, 4) === 'WEBP') result = stripWebp(bytes);
+    else if (bytes.length >= 13 && /^GIF8[79]a$/.test(text(bytes, 0, 6))) result = stripGif(bytes);
     return result && result.length < bytes.length ? new File([result], file.name, { type: file.type, lastModified: file.lastModified }) : file;
 }

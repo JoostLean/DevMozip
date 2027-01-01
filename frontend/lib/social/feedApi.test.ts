@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     appendFeedPosts, categoryCode, categoryLabel, FEED_VIEWS_KEY, feedAuthorHref, feedDraftForm, feedListQuery, feedListSearch,
     feedPostId, isFirstFeedView, parseFeedComment, parseFeedLike, parseFeedPage, parseFeedPost, readFeedViews, recordFeedView,
-    validateFeedDraft,
+    saveFeedPost, validateFeedDraft,
 } from './feedApi';
 import type { FeedPostDraft } from '@/types/feedApi';
 import { apiComment, apiPost } from '@/tests/helpers/feedApiFixture';
@@ -118,5 +118,23 @@ describe('작성 입력', () => {
         expect(form.getAll('images')).toHaveLength(1);
         const editing = feedDraftForm(draft({ keepImageUrls: ['/images/a_1.png'] }), true);
         expect(JSON.parse(await (editing.get('post') as Blob).text()).keepImageUrls).toEqual(['/images/a_1.png']);
+    });
+});
+
+describe('게시글 이미지 전송', () => {
+    afterEach(() => vi.unstubAllGlobals());
+    it.each([[undefined, '/api/feeds', 'POST'], [7, '/api/feeds/7', 'PUT']])('설명 정보를 뺀 이미지를 고른 순서대로 보낸다 (%s)', async (postId, path, method) => {
+        const fetch = vi.fn().mockResolvedValue(Response.json(apiPost())); vi.stubGlobal('fetch', fetch);
+        const pixels = [0xff, 0xda, 0, 3, 1, 10, 0xff, 0xd9];
+        const first = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xfe, 0, 4, 1, 2, ...pixels])], '첫째.jpg', { type: 'image/jpeg' });
+        const second = new File(['그대로'], '둘째.png', { type: 'image/png' });
+        await saveFeedPost(draft({ files: [first, second] }), postId);
+        const [url, init] = fetch.mock.calls[0];
+        expect(url).toContain(path);
+        expect(init.method).toBe(method);
+        const sent = init.body.getAll('images') as File[];
+        expect(sent.map(file => file.name)).toEqual(['첫째.jpg', '둘째.png']);
+        expect([...new Uint8Array(await sent[0].arrayBuffer())]).toEqual([0xff, 0xd8, ...pixels]);
+        expect(await sent[1].text()).toBe('그대로');
     });
 });

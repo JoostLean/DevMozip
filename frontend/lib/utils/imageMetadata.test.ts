@@ -43,7 +43,17 @@ describe('이미지 설명 정보 제거', () => {
         const result = await stripImageMetadata(file(webp([...body(0x0c), ...webpChunk('XMP ', latin(XMP))]), 'image/webp'));
         expect(await bytesOf(result)).toEqual(webp(body(0x08)));
     });
+    it('GIF에서 XMP와 주석만 빼고 반복 설정과 모든 장면은 그대로 둔다', async () => {
+        const head = [...latin('GIF89a'), 1, 0, 1, 0, 0x80, 0, 0, 1, 2, 3, 4, 5, 6];
+        const loop = [0x21, 0xff, 11, ...latin('NETSCAPE2.0'), 3, 1, 0, 0, 0];
+        const frame = [0x21, 0xf9, 4, 0, 10, 0, 0, 0, 0x2c, 0, 0, 0, 0, 1, 0, 1, 0, 0x80, 9, 9, 9, 8, 8, 8, 2, 2, 0x4c, 1, 0];
+        // XMP는 길이 없이 그대로 들어가고, 뒤에 붙은 FF~00이 어디서 읽어도 끝을 찾게 한다.
+        const xmp = [0x21, 0xff, 11, ...latin('XMP DataXMP'), ...latin(XMP), 1, ...Array.from({ length: 256 }, (_, i) => 255 - i), 0];
+        const input = file([...head, ...loop, ...xmp, ...frame, 0x21, 0xfe, 2, 65, 66, 0, ...frame, 0x3b], 'image/gif');
+        expect(await bytesOf(await stripImageMetadata(input))).toEqual([...head, ...loop, ...frame, ...frame, 0x3b]);
+    });
     it.each([
+        ['중간에 잘린 GIF', [...latin('GIF89a'), 1, 0, 1, 0, 0, 0, 0, 0x21, 0xfe, 9, 1]],
         ['설명 정보가 없는 JPEG', [0xff, 0xd8, ...jfif, ...scan, ...end]],
         ['중간에 잘린 JPEG', [0xff, 0xd8, ...xmpSegment, ...scan]],
         ['길이가 잘못된 JPEG', [0xff, 0xd8, 0xff, 0xe1, 0xff, 0xff, 1]],
@@ -53,6 +63,11 @@ describe('이미지 설명 정보 제거', () => {
         ['빈 파일', []],
     ])('%s은 원본을 그대로 보낸다', async (_name, bytes) => {
         const input = file(bytes, 'image/jpeg');
+        expect(await stripImageMetadata(input)).toBe(input);
+    });
+    it('읽지 못하는 파일은 원본을 그대로 넘긴다', async () => {
+        const input = file([0xff, 0xd8], 'image/jpeg');
+        input.arrayBuffer = () => Promise.reject(new DOMException('read', 'NotReadableError'));
         expect(await stripImageMetadata(input)).toBe(input);
     });
 });

@@ -2545,3 +2545,17 @@ PR #1 병합(2a2962b)으로 새 서버 첫 배포가 성공했고, https://joost
 검증: 막히던 JPEG·PNG·WebP 3개가 수정 후 공개 주소를 통과했고(로그인 없이 보내 401) 화소가 원본과 같았다. 프론트 테스트 175개 파일 / 1,843개 통과(새 테스트 13개), typecheck·변경 파일 ESLint 통과, npm run build 성공. 백엔드는 바꾸지 않아 실행하지 않았다.
 
 미완료: 로그인한 브라우저에서 실제 사진으로 올리는 것은 배포 후 확인해야 한다. 게시글 이미지와 포트폴리오 이미지·PDF 업로드는 원본을 그대로 보내므로 같은 차단이 생길 수 있으며 이번에 바꾸지 않았다. 커밋·푸시·배포는 하지 않았다.
+
+### 게시글·포트폴리오 업로드에도 설명 정보 제거 적용
+
+사용자 요청으로 게시글 이미지와 포트폴리오 이미지·PDF에도 같은 처리를 넣었다.
+
+- frontend/lib/utils/imageMetadata.ts: GIF를 추가했다. 반복 설정과 모든 장면은 남긴다.
+- 신규 frontend/lib/utils/pdfMetadata.ts: PDF의 설명 정보를 같은 길이의 공백으로 덮는다. 전자서명된 PDF는 원본을 보낸다.
+- frontend/lib/social/feedApi.ts, frontend/lib/portfolios/portfolioFiles.ts: 전송 전에 적용했다.
+
+변경 파일: 위 4개와 테스트 4개(imageMetadata·pdfMetadata·feedApi·portfolioFiles), docs(feed-api·portfolio-files-api·profile-local-images·ai-progress).
+
+검증: 프론트 테스트 176개 파일 / 1,855개 통과(새 테스트 12개), typecheck·변경 파일 ESLint 통과, npm run build 성공. 막히던 시험용 PDF 2개가 처리 후 공개 주소를 통과했고(로그인 없이 보내 401) 쪽수·제목·본문이 같았다. 처리한 이미지의 화소도 원본과 같았다. 백엔드는 바꾸지 않아 실행하지 않았다.
+
+**해결되지 않은 문제:** 설명 정보만이 원인이라는 앞 절의 판단은 불완전했다. 설명 정보가 없는 시험용 이미지 6장 중 1장이 요청 방식과 관계없이 계속 막혔고, 설명 정보를 뺀 JPEG·WebP도 막힌 경우가 있었다. 이 처리는 차단을 줄일 뿐이며 프로필·배너도 마찬가지다. 서버로 직접 보낸 요청은 막히지 않았으므로, 완전히 해결하려면 is-a.dev 등록 파일에서 Cloudflare 경유(proxied)를 꺼야 한다. 커밋·푸시·배포는 하지 않았다.

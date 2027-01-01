@@ -11,6 +11,17 @@ describe('포트폴리오 서버 파일 업로드', () => {
         const [path, init] = fetch.mock.calls[0]; expect(path).toBe('/devmozip/api/files');
         expect(init.body.get('file')).toBe(file); expect(init.headers).toBeUndefined();
     });
+    it('이미지와 PDF의 설명 정보를 지우고 보낸다', async () => {
+        const fetch = vi.fn().mockImplementation(async () => Response.json(value(), { status: 201 })); vi.stubGlobal('fetch', fetch);
+        const sent = async () => Buffer.from(await (fetch.mock.lastCall![1].body.get('file') as File).arrayBuffer()).toString('latin1');
+        const pixels = '\xff\xda\0\x03\x01\x0a\xff\xd9';
+        await uploadPortfolioFile(new File([Buffer.from(`\xff\xd8\xff\xfe\0\x04ab${pixels}`, 'latin1')], 'a.jpg', { type: 'image/jpeg' }));
+        expect(await sent()).toBe(`\xff\xd8${pixels}`);
+        const xmp = '<x:xmpmeta></x:xmpmeta>';
+        fetch.mockImplementation(async () => Response.json({ ...value(), name: 'a.pdf', contentType: 'application/pdf' }, { status: 201 }));
+        await uploadPortfolioFile(new File([`%PDF-1.7\n${xmp}\nendstream`], 'a.pdf', { type: 'application/pdf' }), 'pdf');
+        expect(await sent()).toBe(`%PDF-1.7\n${' '.repeat(xmp.length)}\nendstream`);
+    });
     it.each([
         ['text/html', 'a.html', 1, 'image'], ['image/png', 'a.png', IMAGE_MAX + 1, 'image'],
         ['application/pdf', 'a.pdf', PDF_MAX + 1, 'pdf'], ['application/pdf', 'a.pdf', 0, 'pdf'],
