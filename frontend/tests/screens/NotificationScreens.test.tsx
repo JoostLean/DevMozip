@@ -67,7 +67,7 @@ describe('서버 알림 목록 (12.1·12.2)', () => {
         expect(html).toContain('새로운 소식을 확인하세요.');
         expect(html).toContain('안 읽은 알림 <b>1</b>개');
         expect(html).toMatch(/aria-pressed="true"[^>]*>안 읽음</);
-        expect(html).toContain('href="/projects/2"');
+        expect(html).toContain('href="/devmozip/projects/2"');
         expect(html).toContain('내용 확인 →');
         expect(html).toContain('읽음 처리');
         expect(html).toContain('안 읽음으로 변경');
@@ -121,7 +121,7 @@ describe('리뷰 알림 표시 (12.5)', () => {
         expect(html).toContain('작성 대기');
         expect(html).toContain('작성 만료 2026. 12. 6. 오후 12:00:00');
         expect(html).toContain('팀원 리뷰 작성');
-        expect(html.match(/href="\/projects\/9\/reviews"/g)).toHaveLength(2);
+        expect(html.match(/href="\/devmozip\/projects\/9\/reviews"/g)).toHaveLength(2);
         expect(html).not.toContain('token');
         expect(html).toContain('aria-label="안 읽음"');
     });
@@ -129,7 +129,7 @@ describe('리뷰 알림 표시 (12.5)', () => {
         const html = view(ready([reviewNotice(status)]));
         expect(html).toContain('처리 완료');
         expect(html).toContain(`${label} · 리뷰 화면에서 상태를 확인할 수 있어요.`);
-        expect(html).toContain('href="/projects/9/reviews"');
+        expect(html).toContain('href="/devmozip/projects/9/reviews"');
         expect(html).not.toContain('팀원 리뷰 작성');
         expect(html).not.toContain('읽음 처리');
         expect(html).not.toContain('aria-label="안 읽음"');

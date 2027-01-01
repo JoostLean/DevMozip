@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import styles from './PostActions.module.css';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -25,7 +26,7 @@ export function PostActions({ post }: {
     const liked = !!user && !!state.social.likes[post.id]?.includes(user.id);
     const saved = !!user && !!state.social.bookmarks[user.id]?.includes(post.id);
     const reported = state.social.reports.some(r => r.reporterId === user?.id && r.targetType === 'post' && r.targetId === post.id);
-    const url = typeof window === 'undefined' ? `/feeds/${post.id}` : new URL(`/feeds/${post.id}`, window.location.origin).href;
+    const url = typeof window === 'undefined' ? `/feeds/${post.id}` : new URL(withBasePath(`/feeds/${post.id}`), window.location.origin).href;
     const repostWith = (text: string) => { if (act(repost ? { type: 'repost-edit', id: repost.id, opinion: text } : { type: 'repost-add', originalId: post.id, opinion: text }))
         setModal(null); };
     return <><div className={[styles.scope, "sns-post-actions"].join(" ")}>{user ? <button aria-label={liked ? '좋아요 취소' : '좋아요'} aria-pressed={liked} className={[styles.scope, liked ? 'liked' : ''].join(" ")} onClick={() => act({ type: 'social-like', id: post.id })}><Heart size={16} fill={liked ? 'currentColor' : 'none'}/>{metrics.likes}</button> : <Link href="/login" aria-label="로그인하고 좋아요"><Heart size={16}/>{metrics.likes}</Link>}<Link href={`/feeds/${post.id}#comments`} aria-label={`댓글 ${metrics.comments}개`}><MessageCircle size={16}/>{metrics.comments}</Link>{user ? <button aria-label={saved ? '북마크 취소' : '북마크'} aria-pressed={saved} onClick={() => act({ type: 'social-bookmark', id: post.id })}><Bookmark size={16} fill={saved ? 'currentColor' : 'none'}/><span>북마크</span></button> : <Link href="/login"><Bookmark size={16}/><span>북마크</span></Link>}<button onClick={() => { setOpinion(repost?.opinion || ''); setModal('repost'); }}><Repeat2 size={16}/>{repost ? '퍼가기 관리' : '퍼가기'}</button><button onClick={() => setModal('share')}><Share2 size={16}/>외부 공유</button>{post.authorId !== user?.id && (user ? <button disabled={reported} onClick={() => setModal('report')}><Flag size={15}/>{reported ? '신고됨' : '신고'}</button> : <Link href="/login"><Flag size={15}/>신고</Link>)}</div>

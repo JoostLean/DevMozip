@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/basePath';
 import type { PortfolioDetail } from '@/types/portfolioApi';
 import type { PortfolioInput } from '@/types/profile';
 import { apiPortfolioErrors, portfolioDocument } from './portfolioDocument';
@@ -11,7 +12,7 @@ export function portfolioWriteBody(input: PortfolioInput, visibility: 'PUBLIC' |
 export async function savePortfolio(input: PortfolioInput, visibility: 'PUBLIC' | 'PRIVATE', existing?: PortfolioDetail, signal?: AbortSignal) {
     const body = JSON.stringify(portfolioWriteBody(input, visibility, existing));
     if (new TextEncoder().encode(body).length > 2 * 1024 * 1024) throw new Error('문서 크기는 2MB 이내여야 합니다.');
-    const response = await fetch(existing ? `/api/portfolios/${existing.portfolio.id}` : '/api/portfolios', {
+    const response = await apiFetch(existing ? `/api/portfolios/${existing.portfolio.id}` : '/api/portfolios', {
         method: existing ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body, signal,
     });
     if (!response.ok) { const error = await response.json().catch(() => null); throw new PortfolioRequestError(response.status, error?.message || '저장하지 못했어요. 입력과 초안은 유지됩니다.'); }
@@ -21,6 +22,6 @@ export async function savePortfolio(input: PortfolioInput, visibility: 'PUBLIC' 
 }
 export async function deletePortfolio(id: string, signal?: AbortSignal) {
     if (!validPortfolioId(id)) throw new Error('포트폴리오 ID를 확인해 주세요.');
-    const response = await fetch(`/api/portfolios/${id}`, { method: 'DELETE', cache: 'no-store', signal });
+    const response = await apiFetch(`/api/portfolios/${id}`, { method: 'DELETE', cache: 'no-store', signal });
     if (response.status !== 204) { const error = await response.json().catch(() => null); throw new PortfolioRequestError(response.status, error?.message || '삭제하지 못했어요.'); }
 }

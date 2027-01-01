@@ -1,5 +1,6 @@
 'use client';
 
+import { withBasePath } from '@/lib/basePath';
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/common/Button';
@@ -41,7 +42,7 @@ export function AccountWithdrawalPanel({ account }: { account: KakaoAccountStatu
             } else {
                 const cleared = clearWithdrawalLocalState(currentUser);
                 syncServerSession({ identity: null });
-                window.location.replace(`/login?withdrawal=complete${cleared ? '' : '&local=cleanup-failed'}`);
+                window.location.replace(withBasePath(`/login?withdrawal=complete${cleared ? '' : '&local=cleanup-failed'}`));
                 return;
             }
         } catch { setError('탈퇴 결과를 확인하지 못했습니다. 로그인 상태를 확인해 주세요.'); }

@@ -31,7 +31,7 @@ describe('프로필 API 계약', () => {
         vi.stubGlobal('fetch', fetch);
         const signal = new AbortController().signal;
         expect(await fetchProfileDetail('api-developer', signal)).toEqual(apiProfileFixture);
-        expect(fetch).toHaveBeenCalledWith('/api/profiles/api-developer', { cache: 'no-store', signal });
+        expect(fetch).toHaveBeenCalledWith('/devmozip/api/profiles/api-developer', { cache: 'no-store', signal });
     });
     it('404 상태를 UI에 전달한다', async () => {
         vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 404 })));

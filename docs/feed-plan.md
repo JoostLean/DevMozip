@@ -224,7 +224,7 @@ erDiagram
 |---|---|---|
 | 개발 compose (`compose.override.yaml`) | backend에 `./public:/public` 연결, `IMAGE_STORAGE=/public/images` | 2026-11-09 적용. Git 제외 로컬 파일이라 팀원은 각자 아래 설정을 추가한다 |
 | 로컬 HTTPS nginx (`compose.yaml`의 `https` 프로필) | nginx에 `./public/images` 읽기 전용 연결, `nginx/local.conf`에 `location /images/`와 `client_max_body_size 11m` 추가 | 2026-11-10 `nginx/local.conf` 적용. `compose.yaml`은 Git에서 빠진 로컬 파일(커밋 `c4b62b9`)이라 팀원이 각자 아래 설정을 추가한다 |
-| 운영 (`compose.prod.yaml`, `nginx/server.conf`) | 서버 프로젝트 폴더(`~/DevMozip`)의 `public`을 연결한다. 아래 "운영 서버" 참고 | 2026-11-10 적용. PR 리뷰로 팀 공유. 호스트 nginx 업로드 크기는 서버에서 직접 고친다 |
+| 운영 (`compose.prod.yaml`, `nginx/server.conf`) | 서버의 `/srv/DevMozip/public`을 연결한다(2027-01-01 변경, 이전에는 프로젝트 폴더의 `public`). 아래 "운영 서버" 참고 | 2026-11-10 적용. PR 리뷰로 팀 공유. 호스트 nginx 업로드 크기는 서버에서 직접 고친다 |
 | nginx 없이 실행 (compose 기본 실행으로 3000번 직접 접속, local 프로필) | 백엔드 `GET /images/{filename}`(`PublicImageController`)과 Next.js Route Handler `app/images/[filename]/route.ts` | 2026-11-10 적용 |
 | Git | 루트 `.gitignore`에 `/public/images/` 추가 | 2026-11-10 적용 |
 
@@ -247,6 +247,8 @@ erDiagram
 ```
 
 ### 운영 서버
+
+> 2027-01-01 사용자 요청으로 운영 저장 위치를 프로젝트 폴더의 `public`에서 `/srv/DevMozip/public`으로 바꿨다. 아래의 `./public`과 `~/DevMozip/public`은 이전 기록이다. `prepare_image_storage`는 연결된 컨테이너 안에서 `images`·`files` 폴더를 만들고 소유자를 바꾼다.
 
 배포는 서버의 프로젝트 폴더 `~/DevMozip`에서 `git pull` 후 `deploy/blue-green.sh`가 `docker compose -f compose.prod.yaml`을 실행한다. 그래서 `compose.prod.yaml`의 `./public`은 서버의 `~/DevMozip/public`을 가리키고, 개발 환경과 같은 구조로 연결할 수 있다.
 

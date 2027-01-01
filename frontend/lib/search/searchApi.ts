@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/basePath';
 import { careerOptions } from '@/mocks/auth';
 import { roleLabels } from '@/lib/projects/projectApiContract';
 import { projectRoleCode, projectRoleLabel, validProjectChoice } from '@/lib/projects/projectChoices';
@@ -178,7 +179,7 @@ export class SearchRequestError extends Error {
 /** BFF로 한 페이지를 받는다. query는 searchApiQuery로 만든 값이다. */
 export async function fetchSearch(query: URLSearchParams, signal?: AbortSignal): Promise<SearchResult> {
     const type: SearchApiType = query.get('type') === 'projects' ? 'projects' : 'developers';
-    const response = await fetch(`/api/search?${query}`, { cache: 'no-store', signal });
+    const response = await apiFetch(`/api/search?${query}`, { cache: 'no-store', signal });
     if (!response.ok) {
         const body = await response.json().catch(() => null);
         throw new SearchRequestError(response.status, typeof body?.message === 'string' ? body.message : '검색 결과를 불러오지 못했어요.');

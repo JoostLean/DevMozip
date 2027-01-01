@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/basePath';
 import type { ProfileReviewItem, ProfileReviewsPage } from '@/types/profileReviews';
 import { validProfileSlug } from './profileDetail';
 const integer = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
@@ -31,7 +32,7 @@ export function parseProfileReviews(value: unknown): ProfileReviewsPage {
     return { userId: p.userId, count: p.count, average: p.average, distribution: [...p.distribution], keywords, items, page: p.page, size: p.size, totalPages: p.totalPages };
 }
 export async function fetchProfileReviews(target: string, page: number, signal?: AbortSignal): Promise<ProfileReviewsPage> {
-    const response = await fetch(`/api/profiles/${encodeURIComponent(target)}/reviews?page=${page}&size=20`, { cache: 'no-store', signal });
+    const response = await apiFetch(`/api/profiles/${encodeURIComponent(target)}/reviews?page=${page}&size=20`, { cache: 'no-store', signal });
     if (!response.ok) {
         const body = await response.json().catch(() => null);
         throw new Error(typeof body?.message === 'string' ? body.message : '리뷰를 불러오지 못했어요.');

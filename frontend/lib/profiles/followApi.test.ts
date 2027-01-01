@@ -80,7 +80,7 @@ describe('브라우저 요청', () => {
         expect((await changeFollow('dev-one', false)).followed).toBe(false);
         expect((await updateFollowNotification('dev-one', true)).activityNotificationEnabled).toBe(true);
         expect(fetch.mock.calls.map(([url, init]) => `${init?.method ?? 'GET'} ${url}`)).toEqual([
-            'GET /api/profiles/dev-one/follow', 'POST /api/profiles/dev-one/follow', 'DELETE /api/profiles/dev-one/follow', 'PUT /api/profiles/dev-one/notify']);
+            'GET /devmozip/api/profiles/dev-one/follow', 'POST /devmozip/api/profiles/dev-one/follow', 'DELETE /devmozip/api/profiles/dev-one/follow', 'PUT /devmozip/api/profiles/dev-one/notify']);
         expect(fetch.mock.calls[3][1]?.body).toBe('{"activityNotificationEnabled":true}');
     });
     it('오류 상태와 BFF 문구를 그대로 전달한다', async () => {

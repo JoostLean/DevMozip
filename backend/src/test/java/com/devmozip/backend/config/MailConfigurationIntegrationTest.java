@@ -102,7 +102,7 @@ class MailConfigurationIntegrationTest {
         void 콘솔_구현으로_요청을_받고_서비스_주소는_기본값을_쓴다() {
             assertThat(passwordResetMailSender).isInstanceOf(ConsolePasswordResetMailSender.class);
             assertThat(passwordResetMailSender.isAvailable()).isTrue();
-            assertThat(properties.getBaseUrl()).isEqualTo(System.getenv().getOrDefault("DOMAINNAME", "http://localhost:3000"));
+            assertThat(properties.getBaseUrl()).isEqualTo(System.getenv().getOrDefault("DOMAINNAME", "http://localhost:3000/devmozip"));
         }
     }
 

@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import styles from '@/components/posts/PostActions.module.css';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -28,7 +29,7 @@ export function FeedPostActions({ post, onChange }: { post: FeedPost; onChange: 
     const [pending, setPending] = useState<'like' | 'bookmark' | 'repost' | null>(null);
     const [opinion, setOpinion] = useState(post.myRepost?.content ?? '');
     const [repostError, setRepostError] = useState('');
-    const url = typeof window === 'undefined' ? `/feeds/${post.id}` : new URL(`/feeds/${post.id}`, window.location.origin).href;
+    const url = typeof window === 'undefined' ? `/feeds/${post.id}` : new URL(withBasePath(`/feeds/${post.id}`), window.location.origin).href;
     const authorHref = feedAuthorHref(post.author);
 
     async function like() {

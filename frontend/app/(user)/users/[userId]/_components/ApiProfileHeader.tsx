@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import { useState } from 'react';
 import { CalendarDays, Clock3, Pencil, Star } from 'lucide-react';
 import { StartChatButton } from '@/components/profile/StartChatButton';
@@ -18,7 +19,7 @@ export function ApiProfileHeader({ profile, onEdit }: { profile: OwnProfileDetai
     return <section className={scope('profile-top')} aria-label="프로필 기본 정보">
         <div className={scope('profile-banner lavender')} aria-label="프로필 배너">
             {banner && !bannerFailed
-                ? <img className={styles.bannerImage} src={banner} alt={`${profile.nickname} 배너 이미지`} onError={() => setBannerFailed(true)} />
+                ? <img className={styles.bannerImage} src={withBasePath(banner)} alt={`${profile.nickname} 배너 이미지`} onError={() => setBannerFailed(true)} />
                 : <><span aria-hidden="true">{'{ build together. }'}</span><i /><i /></>}
         </div>
         <div className={scope('profile-identity')}>

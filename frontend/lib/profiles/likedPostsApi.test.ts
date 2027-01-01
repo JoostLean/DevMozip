@@ -35,7 +35,7 @@ describe('좋아요 목록 응답 경계', () => {
         const fetcher = vi.fn().mockResolvedValue(Response.json(fixture())); vi.stubGlobal('fetch', fetcher);
         const controller = new AbortController();
         await expect(fetchLikedPosts(1, 20, controller.signal)).rejects.toThrow('일치');
-        expect(fetcher).toHaveBeenCalledWith('/api/profiles/me/liked-posts?page=1&size=20', { cache: 'no-store', signal: controller.signal });
+        expect(fetcher).toHaveBeenCalledWith('/devmozip/api/profiles/me/liked-posts?page=1&size=20', { cache: 'no-store', signal: controller.signal });
     });
 });
 describe('좋아요 목록 BFF', () => {

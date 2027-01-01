@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import styles from '../page.module.css';
 import { useState } from 'react';
 import { passwordSetErrors } from '@/lib/account/accountAreaService';
@@ -24,7 +25,7 @@ export function PasswordResetForm({ token, onRestart }: { token: string; onResta
             const result = await resetPasswordAction({ token, newPassword, confirmPassword });
             if (!result) {
                 // 쿠키가 지워진 뒤 새 문서로 이동해 로그인 상태를 다시 확인한다.
-                window.location.replace('/login?password=reset');
+                window.location.replace(withBasePath('/login?password=reset'));
                 return;
             }
             setError(result.error);

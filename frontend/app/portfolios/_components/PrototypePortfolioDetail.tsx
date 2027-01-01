@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -134,7 +135,7 @@ export function PrototypePortfolioDetail() {
                             </div>
                             <NextImage unoptimized width={960} height={600}
                                 className={styles.cover}
-                                src={item.coverImage || item.images?.[0]?.src || '/portfolio-cover.svg'}
+                                src={withBasePath(item.coverImage || item.images?.[0]?.src || '/portfolio-cover.svg')}
                                 alt={`${item.title} 대표 이미지`}
                             />
                         </div>

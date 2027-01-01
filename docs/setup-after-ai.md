@@ -22,7 +22,7 @@ docker compose ps
 docker compose logs backend frontend
 ```
 
-http://localhost:3000에서 확인한다. Dockerfile의 첫 빌드에는 의존성 다운로드 시간이 걸린다. 서버 인증 모드에서 로그인 후 개발자 도구 Application → Cookies의 devmozip_access, devmozip_refresh 두 쿠키가 HttpOnly인지, Network에 브라우저가 backend:8080 또는 localhost:8080을 직접 부르는 요청이 없는지 확인한다. `curl -f http://localhost:3000/api/health`도 확인한다. Adminer가 필요하면 `docker compose --profile tools up -d` 후 http://localhost:8082를 연다.
+http://localhost:3000/devmozip 에서 확인한다. Dockerfile의 첫 빌드에는 의존성 다운로드 시간이 걸린다. 서버 인증 모드에서 로그인 후 개발자 도구 Application → Cookies의 devmozip_access, devmozip_refresh 두 쿠키가 HttpOnly인지, Network에 브라우저가 backend:8080 또는 localhost:8080을 직접 부르는 요청이 없는지 확인한다. `curl -f http://localhost:3000/api/health`도 확인한다. Adminer가 필요하면 `docker compose --profile tools up -d` 후 http://localhost:8082를 연다.
 
 프론트만 Mock 시연하려면 frontend에서 `npm ci && npm run dev`를 실행한다. 이 경우 .env 없이도 되며 기본 포트는 3000이다. frontend/.env.example을 frontend/.env.local로 복사하면 서버 인증 모드를 선택할 수 있다. BACKEND_URL은 서버 전용이며 기본 http://localhost:8080이다. 루트 .env는 Compose가 읽고 frontend/.env.local은 Next가 읽는다. 호스트 직접 백엔드 실행은 루트 .env 변수들을 실행 환경에 전달해야 한다.
 
@@ -45,7 +45,7 @@ MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM을 넣는다. 형�
 | 실행 방식 | 값을 읽는 위치 | 값이 없을 때 |
 |---|---|---|
 | `docker compose` | 루트 `.env` | 재설정 요청만 503 |
-| `./gradlew bootRun` (local 프로필) | 루트 `.env.local` | 메일 대신 링크를 백엔드 콘솔에 출력. 서비스 주소 기본값은 `http://localhost:3000` |
+| `./gradlew bootRun` (local 프로필) | 루트 `.env.local` | 메일 대신 링크를 백엔드 콘솔에 출력. 서비스 주소 기본값은 `http://localhost:3000/devmozip` |
 
 `compose.yaml`은 Git 제외 파일이므로 compose로 실행하는 사람은 각자 backend의 environment에 아래 다섯 줄을 추가한 뒤 `docker compose up -d --force-recreate --no-deps backend`로 다시 만든다.
 
@@ -66,7 +66,7 @@ MAIL_FROM: ${MAIL_FROM:-}
 | 실행 방식 | 값을 읽는 위치 | 값이 없을 때 |
 |---|---|---|
 | `docker compose` | 루트 `.env` | 설정이 없는 결제 수단의 결제만 503. 상품 안내·구독 상태는 동작 |
-| `./gradlew bootRun` (local 프로필) | 루트 `.env.local` | 같다. 모바일 결과 주소 기본값은 `http://localhost:3000` |
+| `./gradlew bootRun` (local 프로필) | 루트 `.env.local` | 같다. 모바일 결과 주소 기본값은 `http://localhost:3000/devmozip` |
 
 `compose.yaml`은 Git 제외 파일이므로 compose로 실행하는 사람은 각자 backend의 environment에 아래 다섯 줄을 추가한 뒤 backend를 다시 만든다. 새 테이블(`subscription_plans`·`subscriptions`·`payments`)이 연결된 DB에 생기므로 공용 DB라면 반영 시점을 팀과 맞춘다.
 
@@ -85,7 +85,7 @@ PAYMENT_ENCRYPTION_KEY: ${PAYMENT_ENCRYPTION_KEY:-}
 - Windows: `choco install mkcert`, macOS: `brew install mkcert`, Ubuntu: `sudo apt install mkcert`.
 - `mkcert -install`을 한 번 실행한다. WSL에서는 브라우저가 Windows 인증서 저장소를 사용하므로 Windows 쪽에 설치하고 Windows 터미널에서 -install한다.
 - 저장소에 certs 디렉터리를 만들고 그 안에서 `mkcert -cert-file localhost.pem -key-file localhost-key.pem localhost 127.0.0.1 ::1`로 발급한다. Windows에서 발급했다면 두 파일을 저장소 certs/로 복사한다.
-- `docker compose --profile https up -d` 후 https://localhost를 연다. certs/는 커밋하지 않는다.
+- `docker compose --profile https up -d` 후 https://localhost/devmozip 을 연다. certs/는 커밋하지 않는다.
 
 호스트에서 `./gradlew test` 등을 직접 실행하기 전 `docker compose stop backend`를 실행한다. 컨테이너 bootRun과 호스트 Gradle이 backend/build를 동시에 쓰면 충돌할 수 있다.
 
@@ -197,6 +197,8 @@ rollback은 정지된 이전 컨테이너를 그대로 다시 켠다. 특정 커
 검증 서비스는 127.0.0.1:3002에만 바인딩한다. 공개 도메인은 아직 연결하지 않았다. 기존 linker 도메인을 DevMozip으로 바꾸지 않는다. 상세 결과는 [서버 검증 기록](server-validation.md)을 참고한다.
 
 ## 도메인 확정 후 남은 설정
+
+> 이전 도메인(devmozip.newlecture.com)의 기록이다. 2027-01-01부터 deploy/setup-host.sh는 joostlean.is-a.dev/devmozip 연결용이다. 사용법은 [배포 운영](deployment-operations.md)의 "새 주소 이전 준비"를 본다.
 
 공개 주소는 https://devmozip.newlecture.com이며 DNS는 cloud.newlecture.com의 서버 주소로 해석됨을 확인했다. 현재 호스트는 sudo 비밀번호 인증을 요구한다. 서버에서 다음 한 번을 실행하면 DevMozip 가상 호스트와 TLS를 설정한다. 기존 다른 조 가상 호스트는 수정하지 않는다.
 

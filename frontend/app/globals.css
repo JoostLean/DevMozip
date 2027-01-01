@@ -252,7 +252,7 @@
 @layer devmozip-presentation{.owner-project-note{font-size:14px}}
 @layer devmozip-presentation{.profile-tags>span{font-size:14px}}
 @layer devmozip-presentation{.tags>span{font-size:14px}}
-@layer devmozip-presentation{@font-face{font-family:'DevMozip Pretendard';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/PretendardVariable.woff2') format('woff2')}}
+@layer devmozip-presentation{@font-face{font-family:'DevMozip Pretendard';font-style:normal;font-weight:100 900;font-display:swap;src:url('../public/fonts/PretendardVariable.woff2') format('woff2')}}
 @layer devmozip-account{.account-locked{text-align:center;padding:50px 32px}}
 @layer devmozip-account{.account-locked>svg{color:var(--purple)}}
 @layer devmozip-account{.account-locked h2{justify-content:center;margin:20px 0 12px}}

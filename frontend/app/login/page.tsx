@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import { loginAction } from '@/lib/auth/actions';
 import { useSearchParams } from 'next/navigation';
 import { AuthShell } from '@/app/_components/AuthShell';
@@ -40,7 +41,7 @@ function LoginForm() {
                     setBusy(false);
                     return;
                 }
-                window.location.replace(result.redirectTo);
+                window.location.replace(withBasePath(result.redirectTo));
             } catch {
                 setError('로그인 처리 중 문제가 발생했습니다. 다시 시도해 주세요.');
                 setBusy(false);

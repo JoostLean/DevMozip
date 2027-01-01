@@ -29,7 +29,7 @@
 - PUBLIC 포트폴리오의 본문 이미지·첨부는 기존 상세 정책에 따라 PREMIUM/ADMIN 또는 본인에게만 제공한다. 다른 사용자 포트폴리오에 URL을 복사해도 원래 소유자의 연결이 없으면 공개되지 않는다.
 - 저장 시 /api/files/ 경로는 본인 업로드 파일인지 검사한다. PDF를 대표/갤러리 이미지로 연결하지 못한다.
 - UI의 이미지 삭제/PDF 연결 해제는 포트폴리오 연결만 제거한다. 서버 파일 삭제·자동 정리 API는 없다. 취소·부분 업로드 실패 시 미연결 파일도 보존한다. 프로젝트 제출 파일 보존 정책 합의 전 자동 삭제하지 않는다.
-- 영속 볼륨·다중 백엔드 인스턴스는 같은 파일 디렉터리를 공유해야 한다. 운영은 compose.prod.yaml에서 blue·green backend가 서버 프로젝트 폴더의 public을 함께 연결하고, deploy/blue-green.sh가 public/files를 만들고 소유자를 맞춘다(2026-11-11). 이전 폴더의 파일은 scripts/migrate-upload-storage.py로 옮긴다(아래 "기존 파일 이관").
+- 영속 볼륨·다중 백엔드 인스턴스는 같은 파일 디렉터리를 공유해야 한다. 운영은 compose.prod.yaml에서 blue·green backend가 서버의 /srv/DevMozip/public을 함께 연결하고(2027-01-01 변경), deploy/blue-green.sh가 public/files를 만들고 소유자를 맞춘다(2026-11-11). 이전 폴더의 파일은 scripts/migrate-upload-storage.py로 옮긴다(아래 "기존 파일 이관").
 
 ## 화면 흐름
 
@@ -68,7 +68,7 @@
 | backend 폴더에서 실행, local 프로필 | 기본값 ../public/images, ../public/files(프로젝트 루트). FILE_ACCEL_REDIRECT는 기본값 false라 백엔드가 파일 내용을 응답한다 |
 | 개발 compose (compose.override.yaml) | backend에 ./public:/public이 연결돼 있으면 추가 설정이 필요 없다(컨테이너 /app 기준 기본값이 /public/images·/public/files). 연결이 없으면 파일이 컨테이너 안에 저장되어 컨테이너를 새로 만들 때 사라진다. Git 제외 로컬 파일이라 팀원이 각자 확인한다 |
 | 로컬 HTTPS nginx (compose.yaml의 https 프로필) | nginx에 ./public/images:/usr/share/nginx/images:ro와 ./public/files:/usr/share/nginx/files:ro를 연결하고 backend에 FILE_ACCEL_REDIRECT: "true"를 준다. 이때 3000번으로 바로 접속하면 포트폴리오 파일이 빈 응답이 되므로 nginx를 거치는 주소로만 확인한다. Git 제외 로컬 파일이라 팀원이 각자 추가한다 |
-| 운영 (compose.prod.yaml) | backend에 IMAGE_STORAGE=/public/images, FILE_STORAGE=/public/files, FILE_ACCEL_REDIRECT=true. nginx에 두 폴더를 읽기 전용으로 연결한다. deploy/blue-green.sh가 배포마다 두 폴더를 만들고 소유자를 backend 이미지의 app 사용자로 맞춘다. 볼륨 설정이 바뀌어 다음 배포의 docker compose up -d nginx에서 nginx 컨테이너가 다시 만들어진다 |
+| 운영 (compose.prod.yaml) | 서버의 /srv/DevMozip/public을 /public으로 연결한다(2027-01-01 변경, 이전에는 프로젝트 폴더의 public). backend에 IMAGE_STORAGE=/public/images, FILE_STORAGE=/public/files, FILE_ACCEL_REDIRECT=true. nginx에 두 폴더를 읽기 전용으로 연결한다. deploy/blue-green.sh가 배포마다 두 폴더를 만들고 소유자를 backend 이미지의 app 사용자로 맞춘다. 볼륨 설정이 바뀌어 다음 배포의 docker compose up -d nginx에서 nginx 컨테이너가 다시 만들어진다 |
 
 ### 기존 파일 이관
 
@@ -85,7 +85,7 @@ scripts/migrate-upload-storage.py를 한 번 실행한다.
 2. 이전 색 backend 컨테이너는 지우지 않고 멈춰 두므로, 그 안의 이전 파일을 꺼낸다. 이전 색은 bash deploy/blue-green.sh status로 확인한다. 폴더가 없으면 그 환경에는 옮길 파일이 없다.
    `docker cp devmozip-backend-<이전 색>-1:/app/uploads/profile-images ./old-profile-images`
    `docker cp devmozip-backend-<이전 색>-1:/app/uploads/portfolio-files ./old-portfolio-files`
-3. 확인 실행 뒤 --apply를 붙여 다시 실행한다. public/ 폴더가 app 사용자 소유라 sudo로 실행한다.
-   `sudo python3 scripts/migrate-upload-storage.py --psql "docker compose -f compose.prod.yaml exec -T postgres psql -U <DB_USER> -d <DB_NAME>" --profile-dir ./old-profile-images --portfolio-dir ./old-portfolio-files`
+3. 확인 실행 뒤 --apply를 붙여 다시 실행한다. 운영 저장 위치는 프로젝트 폴더 밖이므로 --images-dir와 --files-dir를 지정한다. 두 폴더가 app 사용자 소유라 sudo로 실행한다.
+   `sudo python3 scripts/migrate-upload-storage.py --psql "docker compose -f compose.prod.yaml exec -T postgres psql -U <DB_USER> -d <DB_NAME>" --profile-dir ./old-profile-images --portfolio-dir ./old-portfolio-files --images-dir /srv/DevMozip/public/images --files-dir /srv/DevMozip/public/files`
 
 참고: 이전 운영 설정에는 프로필·포트폴리오 폴더 설정이 없어 컨테이너 안 /app/uploads를 썼다. /app은 root 소유이고 backend는 app 사용자로 실행되므로 운영 업로드가 저장되지 않았을 수 있다. 파일 기준 추정이며 서버에서는 확인하지 않았다. 운영 배포·이관과 공유 개발 DB 이관은 실행하지 않았다.

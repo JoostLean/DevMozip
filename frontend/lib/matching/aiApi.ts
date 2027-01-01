@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/basePath';
 import type { AiAnalysisResponse, AiConditions, AiDraftConditions, AiFact, AiConversationDetail, AiConversationSummary, AiRecommendation, AiRequestSummary } from '@/types/aiRecommendation';
 import type { ChatRequirements, MatchingConversation } from '@/types/matchingChat';
 import { emptyChatRequirements } from '@/mocks/matchingChat';
@@ -6,7 +7,7 @@ export class AiApiError extends Error {
     constructor(public status: number, message: string) { super(message); }
 }
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const response = await fetch(`/api/ai/conversations${path}`, { ...init, cache: 'no-store' });
+    const response = await apiFetch(`/api/ai/conversations${path}`, { ...init, cache: 'no-store' });
     const body = response.status === 204 ? null : await response.json();
     if (!response.ok && !(response.status === 500 && body?.status === 'FAILED')) {
         throw new AiApiError(response.status, body?.message || '추천 요청을 완료하지 못했습니다.');
@@ -89,7 +90,7 @@ export function mergeAiConversation(remote: AiConversationDetail, local?: Matchi
 }
 
 export async function getAiPublicProject(id: number, signal: AbortSignal): Promise<import('@/types/aiRecommendation').AiPublicProject> {
-    const response = await fetch(`/api/ai/projects/${id}`, { cache: 'no-store', signal });
+    const response = await apiFetch(`/api/ai/projects/${id}`, { cache: 'no-store', signal });
     if (!response.ok) throw new AiApiError(response.status, '프로젝트 정보를 불러올 수 없습니다.');
     return response.json();
 }

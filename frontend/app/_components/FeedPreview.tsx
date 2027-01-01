@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import styles from './FeedPreview.module.css';
 import { useAuth } from '@/lib/state/authStore';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -109,7 +110,7 @@ export function FeedPreview() {
                         const tags = [...new Set([...post.techStacks, ...post.interests])].slice(0, 2);
                         return <article className={styles.card} key={post.id}>
                             <Link className={styles.visual} href={`/feeds/${post.id}`} aria-label={`${post.title ?? '게시글'} 읽기`}>
-                                {post.imageUrls[0] && <img src={post.imageUrls[0]} alt="" loading="lazy" />}
+                                {post.imageUrls[0] && <img src={withBasePath(post.imageUrls[0])} alt="" loading="lazy" />}
                                 <span>{categoryLabel(post.category)}</span>
                                 {!post.imageUrls.length && <strong aria-hidden="true">{'</>'}</strong>}
                             </Link>

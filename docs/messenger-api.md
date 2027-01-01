@@ -124,7 +124,7 @@
 
 - 주소는 `/ws/messages` 하나다. 1:1과 프로젝트 채팅이 연결 하나를 함께 쓴다. 회원 단위로 전달하므로 참여 대화방 수와 무관하다.
 - HTTPS 페이지는 같은 Origin의 `wss`로 연결한다(운영은 호스트 nginx → 팀 nginx → 활성 색 backend). 로컬 HTTP 페이지는 `NEXT_PUBLIC_MESSENGER_WS_PORT`가 있으면 그 포트의 백엔드로 바로 연결한다([frontend/.env.example](../frontend/.env.example)).
-- 핸드셰이크는 `devmozip_access` 쿠키와 Origin으로 확인한다. Origin은 백엔드의 `DOMAINNAME`(`local` 프로필 기본값 `http://localhost:3000`)과 정확히 같아야 한다.
+- 핸드셰이크는 `devmozip_access` 쿠키와 Origin으로 확인한다. Origin은 백엔드의 `DOMAINNAME`에서 하위 경로(`/devmozip`)를 뺀 값(`local` 프로필 기본값 `http://localhost:3000`)과 정확히 같아야 한다.
 - 핸드셰이크 거부: Origin 없음·불일치와 정지 회원은 403, 쿠키 없음·위조·만료·없는 회원은 401이다. 브라우저 JavaScript는 이 상태 코드를 볼 수 없고 열리기 전의 1006만 본다.
 - 메시지 본문은 WebSocket과 Redis를 거치지 않는다. 신호를 받으면 REST `after`로 본문을 조회한다.
 
@@ -166,7 +166,7 @@ JSON 텍스트 프레임이며 최대 4,096자다. `roomId`는 1:1이면 대화�
 
 | 속성 | 기본값 | 설명 |
 |---|---|---|
-| `messenger.realtime.allowed-origin` | `${DOMAINNAME}` | 허용 Origin. 비어 있으면 모든 핸드셰이크를 거부한다. `local` 프로필은 `http://localhost:3000` |
+| `messenger.realtime.allowed-origin` | `${DOMAINNAME}` | 허용 Origin. 하위 경로가 있으면 떼고 비교한다. 비어 있으면 모든 핸드셰이크를 거부한다. `local` 프로필은 `http://localhost:3000` |
 | `messenger.realtime.redis.enabled` | `true` | false면 같은 서버로만 전달한다. `local`·`test`는 false |
 | `messenger.realtime.ping-interval` / `pong-timeout` / `check-interval` | 30s / 70s / 1s | 연결 확인. nginx 타임아웃(75초)보다 짧다 |
 | `messenger.realtime.send-time-limit` | 5s | 느린 연결의 전송 한도 |
@@ -176,4 +176,4 @@ JSON 텍스트 프레임이며 최대 4,096자다. `roomId`는 1:1이면 대화�
 
 - 팀 nginx([server.conf](../nginx/server.conf))는 정확히 `/ws/messages`만 `backend_upstream`으로 보낸다. `backend_upstream`은 [블루그린 스크립트](../deploy/blue-green.sh)가 `nginx/upstream/active.conf`에 활성 색으로 쓴다.
 - 호스트 nginx의 같은 경로는 [setup-host.sh](../deploy/setup-host.sh) 템플릿과 [계획 16단계](messenger-plan.md)에 있다.
-- 블루그린 배포는 끝에 팀 nginx로 핸드셰이크를 확인한다. 쿠키 없이 `DOMAINNAME` Origin으로 요청해 401이면 정상이다. 실패하면 배포는 유지하고 종료 코드 3으로 알린다(404 경로 누락, 403 `DOMAINNAME` 불일치).
+- 블루그린 배포는 끝에 팀 nginx로 핸드셰이크를 확인한다. 쿠키 없이 `DOMAINNAME`의 Origin(하위 경로 제외)으로 요청해 401이면 정상이다. 실패하면 배포는 유지하고 종료 코드 3으로 알린다(404 경로 누락, 403 `DOMAINNAME` 불일치).

@@ -22,7 +22,7 @@ describe('프리미엄 포트폴리오 분석 계약', () => {
         const fetcher = vi.fn().mockResolvedValue(Response.json(ready)); vi.stubGlobal('fetch', fetcher);
         const signal = new AbortController().signal;
         expect((await fetchPortfolioAnalysis(7, 'POST', signal)).status).toBe('READY');
-        expect(fetcher).toHaveBeenCalledWith('/api/ai/recommendations/7/detailed-analysis', expect.objectContaining({ method: 'POST', body: '{}', cache: 'no-store', signal }));
+        expect(fetcher).toHaveBeenCalledWith('/devmozip/api/ai/recommendations/7/detailed-analysis', expect.objectContaining({ method: 'POST', body: '{}', cache: 'no-store', signal }));
     });
     it.each([401, 403, 409, 429, 502, 503, 504])('서버 오류 %s를 성공 결과로 바꾸지 않는다', async status => {
         vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ message: '접근 또는 분석 실패' }, { status })));

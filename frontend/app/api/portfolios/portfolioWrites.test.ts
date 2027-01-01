@@ -12,7 +12,7 @@ const params = (id = '11') => ({ params: Promise.resolve({ id }) });
 describe('포트폴리오 쓰기 BFF', () => {
     it('등록 201·Location을 반환하고 사용자 식별자 주입을 제거한다', async () => {
         const d = portfolioDetailFixture(); d.canEdit = true; vi.mocked(backendFetch).mockResolvedValue(Response.json(d, { status: 201 }));
-        const response = await POST(request()); expect(response.status).toBe(201); expect(response.headers.get('Location')).toBe('/api/portfolios/11');
+        const response = await POST(request()); expect(response.status).toBe(201); expect(response.headers.get('Location')).toBe('/devmozip/api/portfolios/11');
         expect(response.headers.get('Cache-Control')).toBe('no-store');
         const [, init] = vi.mocked(backendFetch).mock.calls[0]; expect(init?.method).toBe('POST'); expect(JSON.parse(init?.body as string)).not.toHaveProperty('userId');
     });

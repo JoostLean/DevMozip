@@ -50,7 +50,7 @@ describe('AI API 및 초안 매핑', () => {
     it('마지막 메시지만 분석 모드로 전송한다', async () => {
         const fetch = vi.fn().mockResolvedValue(Response.json({})); vi.stubGlobal('fetch', fetch);
         await analyzeAiMessage(8, '기간은 6개월', 'message-key');
-        expect(fetch.mock.calls[0][0]).toBe('/api/ai/conversations/8/messages');
+        expect(fetch.mock.calls[0][0]).toBe('/devmozip/api/ai/conversations/8/messages');
         expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ content: '기간은 6개월', clientKey: 'message-key', analyze: true });
     });
     it('동기화 시 미저장 USER 메시지만 안정적인 키로 전송한다', async () => {
@@ -63,7 +63,7 @@ describe('AI API 및 초안 매핑', () => {
     it('조회는 실행 API를 호출하지 않고 과거 요청 ID를 전달한다', async () => {
         const fetch = vi.fn().mockResolvedValue(Response.json({})); vi.stubGlobal('fetch', fetch);
         await getAiRecommendation(7, 2);
-        expect(fetch.mock.calls[0][0]).toBe('/api/ai/conversations/7/recommendations?requestId=2');
+        expect(fetch.mock.calls[0][0]).toBe('/devmozip/api/ai/conversations/7/recommendations?requestId=2');
     });
     it('FAILED 결과 DTO를 보존하고 인증 실패는 구분한다', async () => {
         const fetch = vi.fn().mockResolvedValueOnce(Response.json({ status: 'FAILED', requestId: 1 }, { status: 500 }))

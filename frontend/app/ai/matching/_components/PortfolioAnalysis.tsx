@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -38,7 +39,7 @@ export function PortfolioAnalysis({ recommendationId, nickname }: { recommendati
     return <section className={styles.analysis} aria-label="포트폴리오 상세 분석">
         <div className={styles.actions}>
             <button className={styles.reasonButton} type="button" disabled={opened && visible?.busy} onClick={() => setAction({ scope, version: (action?.version || 0) + 1 })}>
-                <Image src="/icons/premium-star.svg" alt="" width={28} height={28} className={styles.star} />
+                <Image src={withBasePath('/icons/premium-star.svg')} alt="" width={28} height={28} className={styles.star} />
                 <span>{opened && visible?.busy ? '포트폴리오 분석 중' : opened && premium ? '분석 다시 확인하기' : '포트폴리오 추천 이유 보기'}</span>
             </button>
             {opened && <button type="button" onClick={() => setAction(undefined)}>닫기</button>}

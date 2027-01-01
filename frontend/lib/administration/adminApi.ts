@@ -1,5 +1,6 @@
 // 관리자 API 응답 해석·요청 조건 확인·화면 요청 (docs/admin-plan.md 6.1).
 // 응답은 허용한 필드만 골라 새 객체로 만든다. 형식이 틀리면 예외를 던지고, BFF는 이를 502로 바꾼다.
+import { apiFetch } from '@/lib/basePath';
 import type { AdminPage } from '@/types/adminApi';
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -77,7 +78,7 @@ export const memberSlug = (value: string) => /^[A-Za-z0-9_-]{1,100}$/.test(value
 
 /** 화면에서 관리자 BFF를 부른다. 실패하면 BFF가 준 안내 문구로 예외를 던진다. */
 export async function adminRequest<T>(path: string, init: RequestInit = {}, parse?: (value: unknown) => T): Promise<T> {
-    const response = await fetch(`/api/admin${path}`, { ...init, cache: 'no-store' });
+    const response = await apiFetch(`/api/admin${path}`, { ...init, cache: 'no-store' });
     if (!response.ok) {
         let message = '요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.';
         try {

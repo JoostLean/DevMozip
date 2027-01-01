@@ -78,23 +78,23 @@ describe('브라우저 호출', () => {
     it('목록은 값이 있는 조건만 BFF로 보낸다', async () => {
         fetchMock.mockImplementation(async () => Response.json(directChatListFixture));
         expect(await fetchDirectChats({ q: '샘플 %', cursor: 5, size: undefined })).toEqual(directChatListFixture);
-        expect(lastCall()[0]).toBe('/api/messages/chats?q=%EC%83%98%ED%94%8C+%25&cursor=5');
+        expect(lastCall()[0]).toBe('/devmozip/api/messages/chats?q=%EC%83%98%ED%94%8C+%25&cursor=5');
         expect(lastCall()[1].cache).toBe('no-store');
         await fetchDirectChats();
-        expect(lastCall()[0]).toBe('/api/messages/chats');
+        expect(lastCall()[0]).toBe('/devmozip/api/messages/chats');
     });
     it('상세, 안 읽은 수를 BFF로 조회한다', async () => {
         fetchMock.mockResolvedValueOnce(Response.json(directChatDetailFixture));
         expect(await fetchDirectChat(12, { after: 339 })).toEqual(directChatDetailFixture);
-        expect(lastCall()[0]).toBe('/api/messages/chats/12?after=339');
+        expect(lastCall()[0]).toBe('/devmozip/api/messages/chats/12?after=339');
         fetchMock.mockResolvedValueOnce(Response.json({ count: 3 }));
         expect(await fetchDirectUnreadCount()).toEqual({ count: 3 });
-        expect(lastCall()[0]).toBe('/api/messages/chats/unread-count');
+        expect(lastCall()[0]).toBe('/devmozip/api/messages/chats/unread-count');
     });
     it('대화 시작은 태그만 보내고 방 ID를 돌려준다', async () => {
         fetchMock.mockResolvedValue(Response.json({ id: 12 }));
         expect(await startDirectChat('sample_dev')).toEqual({ id: 12 });
-        expect(lastCall()[0]).toBe('/api/messages/chats');
+        expect(lastCall()[0]).toBe('/devmozip/api/messages/chats');
         expect(lastCall()[1]).toMatchObject({ method: 'POST', headers: { 'Content-Type': 'application/json' } });
         expect(JSON.parse(String(lastCall()[1].body))).toEqual({ targetSlug: 'sample_dev' });
         await expect(startDirectChat('../admin')).rejects.toMatchObject({ status: 400 });
@@ -103,7 +103,7 @@ describe('브라우저 호출', () => {
     it('전송은 공백을 뺀 본문을 보내고 길이를 넘으면 요청하지 않는다', async () => {
         fetchMock.mockResolvedValue(Response.json(directChatMessageFixture, { status: 201 }));
         expect(await sendDirectMessage(12, '  안녕하세요 ')).toEqual(directChatMessageFixture);
-        expect(lastCall()[0]).toBe('/api/messages/chats/12');
+        expect(lastCall()[0]).toBe('/devmozip/api/messages/chats/12');
         expect(JSON.parse(String(lastCall()[1].body))).toEqual({ body: '안녕하세요' });
         fetchMock.mockClear();
         await expect(sendDirectMessage(12, 'a'.repeat(2001))).rejects.toMatchObject({ status: 400 });
@@ -113,12 +113,12 @@ describe('브라우저 호출', () => {
     it('읽음과 신고는 본문 없는 성공 응답을 처리한다', async () => {
         fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
         await expect(markDirectChatRead(12, 340)).resolves.toBeUndefined();
-        expect(lastCall()[0]).toBe('/api/messages/chats/12/read');
+        expect(lastCall()[0]).toBe('/devmozip/api/messages/chats/12/read');
         expect(lastCall()[1].method).toBe('PATCH');
         expect(JSON.parse(String(lastCall()[1].body))).toEqual({ lastReadMessageId: 340 });
         fetchMock.mockResolvedValueOnce(new Response(null, { status: 201 }));
         await expect(reportUser('sample_dev', '사칭')).resolves.toBeUndefined();
-        expect(lastCall()[0]).toBe('/api/users/sample_dev/reports');
+        expect(lastCall()[0]).toBe('/devmozip/api/users/sample_dev/reports');
         expect(JSON.parse(String(lastCall()[1].body))).toEqual({ reason: '사칭' });
     });
     it('BFF 오류를 상태와 안내 문구로 바꾼다', async () => {

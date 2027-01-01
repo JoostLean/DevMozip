@@ -1,3 +1,4 @@
+import { withBasePath } from '@/lib/basePath';
 import { cookies } from 'next/headers';
 import { backendFetch } from '@/lib/auth/backend';
 import { ACCESS_COOKIE, KAKAO_FLOW_COOKIE, KAKAO_SIGNUP_COOKIE, KAKAO_SIGNUP_MAX_AGE, WITHDRAWAL_KAKAO_COOKIE, cookieOptions } from '@/lib/auth/cookies';
@@ -9,8 +10,8 @@ import { writeSessionCookies } from '@/lib/auth/sessionCookies';
 const KAKAO_TIMEOUT = 20_000;
 const LOGIN_AGAIN = `/login?next=${encodeURIComponent('/settings/privacy')}`;
 
-// 컨테이너 내부 주소가 섞이지 않도록 상대 경로로 이동한다.
-const redirectTo = (path: string) => new Response(null, { status: 302, headers: { Location: path, 'Cache-Control': 'no-store' } });
+// 컨테이너 내부 주소가 섞이지 않도록 상대 경로로 이동한다. Location에는 사이트 하위 경로가 자동으로 붙지 않는다.
+const redirectTo = (path: string) => new Response(null, { status: 302, headers: { Location: withBasePath(path), 'Cache-Control': 'no-store' } });
 
 function failurePath(flow: KakaoFlow, status: number) {
     if (status === 403) return kakaoResultPath(flow.intent === 'signup' ? 'signup' : 'login', 'suspended');

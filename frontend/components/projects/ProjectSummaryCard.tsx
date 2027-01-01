@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import {useState} from 'react';
 import Link from 'next/link';
 import {ArrowUpRight,CalendarDays,Users} from 'lucide-react';
@@ -23,7 +24,7 @@ export function ProjectSummaryCard({project:p,index=0,compact=false,returnTo}:{p
  const state=p.recruitmentClosed&&p.status==='RECRUITING'?'모집 마감':statusLabels[p.status];
  return <Card className={[cls(compact?'project-preview':'recruitment-card'),wholeCard?styles.clickableCard:''].join(' ')}>
   <div className={cls('project-cover',color)}>
-   {showImage&&<img className={styles.image} src={p.imageUrl} alt={p.title+' 대표 이미지'} onError={()=>setFailedImage(p.imageUrl)}/>}
+   {showImage&&<img className={styles.image} src={withBasePath(p.imageUrl)} alt={p.title+' 대표 이미지'} onError={()=>setFailedImage(p.imageUrl)}/>}
    <div className={recruitment.bookmark}><ProjectBookmarkButton projectId={p.id} compact/></div>
    <span className={[styles.field,showImage?styles.imageLabel:''].join(' ')}>{p.interests.join(' · ')}</span>
    {!showImage&&<div className={cls('cover-glyph')} aria-hidden="true">{p.title.trim().charAt(0)}<span>↗</span></div>}

@@ -23,12 +23,15 @@ public class MessengerRealtimeProperties {
 	/** 입력 중 신호의 참여 여부를 연결마다 기억하는 시간. 그동안의 퇴장·삭제·정지는 이만큼 늦게 반영된다. */
 	private Duration typingAccessCache = Duration.ofSeconds(10);
 
-	/** 끝의 슬래시를 뺀 허용 Origin. 값이 없으면 null이다. */
+	/**
+	 * 허용 Origin. 값이 없으면 null이다.
+	 * DOMAINNAME에는 하위 경로(/devmozip)가 있지만 브라우저가 보내는 Origin에는 없으므로 프로토콜·호스트·포트만 남긴다.
+	 */
 	public String normalizedOrigin() {
 		if (!StringUtils.hasText(allowedOrigin)) {
 			return null;
 		}
-		return allowedOrigin.trim().replaceAll("/+$", "");
+		return allowedOrigin.trim().replaceAll("(?i)^(https?://[^/]+)/.*$", "$1");
 	}
 
 	public boolean allowsOrigin(String origin) {

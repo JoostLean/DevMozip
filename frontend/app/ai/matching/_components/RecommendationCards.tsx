@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -33,7 +34,7 @@ function PublicProjectCard({ item }: { item: AiRecommendationItem }) {
     const image = profileImageUrl(project?.imageUrl || null);
     const reason = projectReason(item.basicReason);
     return <article className={styles.card}>
-        <div className={styles.projectCover}>{image ? <Image src={image} alt="" fill unoptimized onError={e => { e.currentTarget.style.display = 'none'; }} /> : <FolderKanban size={26} />}<span>{item.rank}번째 추천</span></div>
+        <div className={styles.projectCover}>{image ? <Image src={withBasePath(image)} alt="" fill unoptimized onError={e => { e.currentTarget.style.display = 'none'; }} /> : <FolderKanban size={26} />}<span>{item.rank}번째 추천</span></div>
         <div className={styles.cardBody}>
             <div className={styles.cardTitle}><h4>{project?.title || `프로젝트 #${item.recommendedProjectId}`}</h4><strong>{item.matchScore.toFixed(2)}<small>%</small></strong></div>
             <p className={styles.summary}>{project?.summary || (failed ? '공개 프로젝트 정보를 불러오지 못했어요.' : '프로젝트 정보를 불러오는 중…')}</p>
@@ -52,7 +53,7 @@ function DeveloperCard({ item, requestedStacks }: { item: AiRecommendationItem; 
     const href = developer?.tag && validProfileSlug(developer.tag) ? `/users/${encodeURIComponent(developer.tag)}` : undefined;
     return <article className={styles.card}>
         <div className={styles.cardBody}>
-            <div className={styles.developerTop}><span className={styles.avatar}>{image ? <Image src={image} alt="" width={38} height={38} unoptimized onError={e => { e.currentTarget.style.display = 'none'; }} /> : <UserRound size={22} />}</span><span><small>추천 개발자 {item.rank}</small><h4>{developer?.nickname || '공개 프로필 확인 불가'}{developer && <span className={styles.trustTemperature} data-known={hasTrust} aria-label={hasTrust ? `신뢰 온도 ${trust}도` : '신뢰 온도 미등록'}>{hasTrust ? `${trust}°C` : '온도 미등록'}</span>}</h4></span><strong className={styles.score}>{item.matchScore.toFixed(2)}<small>%</small></strong></div>
+            <div className={styles.developerTop}><span className={styles.avatar}>{image ? <Image src={withBasePath(image)} alt="" width={38} height={38} unoptimized onError={e => { e.currentTarget.style.display = 'none'; }} /> : <UserRound size={22} />}</span><span><small>추천 개발자 {item.rank}</small><h4>{developer?.nickname || '공개 프로필 확인 불가'}{developer && <span className={styles.trustTemperature} data-known={hasTrust} aria-label={hasTrust ? `신뢰 온도 ${trust}도` : '신뢰 온도 미등록'}>{hasTrust ? `${trust}°C` : '온도 미등록'}</span>}</h4></span><strong className={styles.score}>{item.matchScore.toFixed(2)}<small>%</small></strong></div>
             {developer ? <>
                 <span className={styles.collaborationStatus} data-status={developer.collaborationStatus || 'UNKNOWN'} aria-label={`현재 협업 상태: ${collaborationLabel(developer.collaborationStatus || null)}`}><i aria-hidden="true" />{collaborationLabel(developer.collaborationStatus || null)}</span>
                 <dl className={styles.profileFacts}>

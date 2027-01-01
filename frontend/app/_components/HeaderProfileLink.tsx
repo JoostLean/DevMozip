@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useOwnProfile } from '@/app/(user)/_components/OwnProfileProvider';
@@ -15,7 +16,7 @@ export function HeaderProfileLink() {
     return <Link className={`${styles.scope} ${styles.profileLink} icon-button header-profile-link`}
         href="/profile/me" aria-label="내 프로필로 이동" title={title} aria-busy={loading || undefined}>
         <span className={`${styles.scope} small-avatar lavender`}>
-            <img className={styles.headerAvatarImage} src={showImage ? image : '/profile_logo.png'}
+            <img className={styles.headerAvatarImage} src={withBasePath(showImage ? image : '/profile_logo.png')}
                 alt={showImage ? `${nickname} 프로필 이미지` : 'DevMozip 기본 프로필 이미지'}
                 onError={showImage ? () => setFailedImage(image) : undefined} />
         </span>

@@ -2397,3 +2397,86 @@ README PR 준비: 최신 원격 확인으로 전체 Git 그래프를 357개 커�
 미완료: 커밋·푸시·배포하지 않았고 운영에서 수정본 업로드를 확인하지 않았다. 이전 형식 파일 표시는 코드가 아니라 운영 파일 문제다. 서버에서 public/files와 이전 색 backend 컨테이너의 /app/uploads/portfolio-files에 파일이 있는지 확인하고, 있으면 docs/portfolio-files-api.md "기존 파일 이관" 순서로 옮긴다. 어디에도 없으면 올린 환경의 파일을 복사하거나 수정 배포 뒤 다시 올려야 한다.
 
 README PR #155 최종 갱신 검증: develop 8463c18을 병합했고 충돌은 작업 기록의 추가 위치 한 곳이었다. 양쪽 기록을 모두 보존했다. 통합 후 npm run build 성공(TypeScript 포함), 함께 반영된 포트폴리오 출처 검사2개 파일/23개 테스트 통과. 전체 그래프357개 SHA/11장 중복·누락0, README 자산 경로와 본문 목업 문구 제거·git diff --check를 재확인했다. 앱 코드 신규 수정·백엔드 테스트 재실행 없음. 미추적 계획서·이슈 감사 문서는 제외했다.
+
+## 2027-01-01 서비스 주소 하위 경로(/devmozip) 대응
+
+사용자 요청으로 devmozip.newlecture.com에서 joostlean.is-a.dev/devmozip으로 옮기기 위한 코드만 수정했다. 구 서버 데이터는 옮기지 않기로 했다.
+
+- 프론트: lib/basePath.ts에 BASE_PATH·withBasePath·apiFetch를 추가하고 next.config.ts의 basePath로 쓴다. Next가 자동으로 붙이지 않는 브라우저 fetch, 이미지 src, 일반 a 태그, window.location 이동, 공유 주소, 카카오·결제 콜백의 Location에 적용했다. DB와 화면 상태의 경로(/images/..., /projects/...)에는 접두어를 넣지 않는다.
+- proxy.ts는 nextUrl을 복제해 로그인·홈 이동에 하위 경로를 유지한다. 운영 쿠키의 경로는 /devmozip으로 제한하고, 개발은 백엔드 8080 WebSocket에 쿠키를 보내야 해서 /를 유지한다.
+- 글꼴은 globals.css에서 상대 경로로 불러 빌드 결과물에 포함한다.
+- 백엔드: MessengerRealtimeProperties가 DOMAINNAME에서 하위 경로를 떼고 Origin을 비교한다. local 프로필의 비밀번호 재설정·결제 기본 주소를 http://localhost:3000/devmozip으로 바꿨다.
+- 배포: blue-green.sh의 헬스체크 경로와 WebSocket 확인 Origin, nginx/local.conf 경로를 바꿨다. nginx/server.conf와 compose.prod.yaml은 바꾸지 않았다.
+- 테스트: 경로 기대값을 새 주소로 바꾸고 basePath.test.ts(접두어 누락 검사 포함), proxy 하위 경로, MessengerRealtimePropertiesTest를 추가했다.
+
+변경 파일: frontend(app·components·lib·tests·proxy.ts·next.config.ts·README.md), MessengerRealtimeProperties.java, application.yaml, MailConfigurationIntegrationTest.java, MessengerRealtimePropertiesTest.java, deploy/blue-green.sh, scripts/test_blue_green.py, nginx/local.conf, .env.example, README.md, docs(deployment-operations·messenger-api·postgresql-development·setup-after-ai·ai-progress).
+
+검증:
+- 프론트 테스트 173개 파일 / 1,829개 통과, typecheck 통과, 변경 파일의 ESLint 오류 수 변화 없음(기존 3개).
+- 백엔드 ./gradlew test: 1,367개 중 2개 실패, 457개 건너뜀. 실패는 LocalPortfolioFileStorageTest·LocalProfileImageStorageTest의 심볼릭 링크 생성이 Windows 계정 권한으로 막힌 것이다.
+- 배포 스크립트 테스트 12개 통과(WSL).
+- npm run build: 컴파일과 페이지 94개 생성은 끝났으나 종료 코드 1. Next.js가 AI 에이전트 실행에서만 보안 업그레이드 안내로 멈추는 기능 때문이며, 같은 소스의 Docker 이미지 빌드는 성공했다.
+- 빌드 결과를 로컬에서 실행해 Chrome으로 확인: 로그인·콜백 이동 주소, 로고·글꼴, 메뉴 이동, /devmozip 밖 요청 0건, 정적 파일 404 0건. 백엔드 없이 확인했다.
+- 격리한 로컬 Docker에서 배포 스크립트 첫 배포, 헬스체크, 호스트 nginx 경로(HTTPS), WebSocket Origin 허용(401)·거절(403), 카카오 redirect_uri를 curl로 확인했다. 이 환경의 브라우저 확인은 원인 모를 499 응답으로 마치지 못했다.
+
+미완료: 로그인 후 화면, 이미지 업로드, 메신저 실시간 연결을 실제 브라우저와 백엔드로 확인하지 않았다. 새 서버 배포, 카카오 콘솔 등록, 커밋·푸시는 하지 않았다. 의존성 취약점은 아래 항목에서 처리했다. scripts/verify-*.mjs는 하위 경로로 확인하지 않았다. README의 서비스 링크는 배포 후 바꾼다.
+
+### Next.js 16.5.3 업그레이드와 취약 패키지 갱신
+
+사용자 요청으로 next와 eslint-config-next를 16.4.3에서 16.5.3으로 올리고, 함께 확인된 취약 패키지를 package.json의 기존 버전 범위 안에서 갱신했다: axios 1.21.0→1.23.0, sanitize-html 2.18.1→2.19.0, domutils 4.0.2→4.1.2, semver 6.3.1→6.3.2·7.8.5→7.8.6. 앱 코드는 바꾸지 않았다.
+
+변경 파일: frontend/package.json, frontend/package-lock.json, docs/ai-progress.md.
+
+검증(업그레이드 후 다시 실행):
+- 프론트 테스트 173개 파일 / 1,829개 통과, typecheck 통과, 변경 파일의 ESLint 오류 수 변화 없음(기존 3개).
+- npm run build 성공(종료 코드 0, 페이지 94개). 위에 적은 종료 코드 1은 더 이상 발생하지 않는다.
+- 빌드 결과를 로컬에서 실행해 Chrome으로 로그인·콜백 이동, 로고·글꼴, 메뉴 이동, /devmozip 밖 요청 0건, 정적 파일 404 0건을 다시 확인했다. 백엔드 없이 확인했다.
+- npm audit --omit=dev: 0건. 개발 도구 의존성에는 취약점이 남아 있다: 11건(critical 2: vite·cross-spawn, high 8: minimatch·js-yaml·typescript-eslint 계열 6, moderate 1: @isaacs/nonrecursive-glob-match). 운영 이미지에는 들어가지 않는 테스트·lint 도구이며 이번에 바꾸지 않았다.
+- Windows에서 셸의 현재 폴더가 소문자 c:\로 잡히면 Vitest가 "failed to find the runner"로 모두 실패한다. 업그레이드와 무관하며 대문자 C:\ 경로에서 실행하면 통과한다.
+
+미완료: 업그레이드 후 Docker 이미지 빌드와 백엔드를 연결한 화면 확인은 하지 않았다. 커밋·푸시·배포는 하지 않았다.
+
+### 운영 업로드 폴더를 /srv/DevMozip/public으로 변경
+
+사용자 요청으로 운영 서버의 업로드 저장 위치를 프로젝트 폴더의 public에서 /srv/DevMozip/public(images·files)으로 바꿨다. 컨테이너 안의 경로(/public)와 IMAGE_STORAGE·FILE_STORAGE, 로컬 실행의 기본값(../public)은 그대로다.
+
+- compose.prod.yaml: backend와 nginx의 연결 세 곳을 /srv/DevMozip/public으로 바꿨다.
+- deploy/blue-green.sh: 프로젝트 폴더에 public을 만들던 명령을 없애고, 연결된 컨테이너 안에서 images·files를 만들고 소유자를 바꾼다. 서버 경로는 compose.prod.yaml에만 있다.
+- nginx/server.conf는 주석만 고쳤다.
+
+변경 파일: compose.prod.yaml, deploy/blue-green.sh, nginx/server.conf, scripts/test_blue_green.py, docs(deployment-operations·feed-plan·portfolio-files-api·profile-local-images·ai-progress).
+
+검증: 배포 스크립트 테스트 14개 통과(WSL, 새 테스트 2개 포함), docker compose config로 세 연결 경로 확인(컨테이너는 만들지 않음), npm run build 성공. 백엔드 코드는 바꾸지 않아 백엔드 테스트는 실행하지 않았다.
+
+미완료: 실제 서버에서 폴더 생성·권한·업로드를 확인하지 않았다. 커밋·푸시·배포는 하지 않았다.
+
+### 팀 nginx 1.30.9 업그레이드 (nginx2root)
+
+사용자 요청으로 compose.prod.yaml의 팀 nginx 이미지를 1.27.5에서 1.30.9(2027-01-01 기준 안정판)로 올렸다. nginx2root 5건(CVE-2026-123007·123633·121810·123634·113425)은 1.30.7에서, 이후 공개된 취약점은 1.30.8·1.30.9에서 수정됐다. 팀 nginx 설정은 HTTP/2·HTTP/3·메일 프록시·변수 proxy_pass를 쓰지 않아 5건의 조건에 직접 해당하지는 않았다.
+
+- nginx 1.29.7부터 업스트림 연결 재사용이 기본값이라, nginx/server.conf의 프론트 전달 경로에 Connection: close를 적어 이전 동작을 유지했다. 프론트로 보내는 요청은 HTTP/1.0에서 1.1로 바뀐다.
+
+변경 파일: compose.prod.yaml, nginx/server.conf, docs(deployment-operations·ai-progress).
+
+검증: 격리한 임시 컨테이너에서 1.27.5와 1.30.9에 같은 요청을 보내 비교했다(가짜 프론트·백엔드). nginx -t, 화면 전달 헤더, /images/ 제공, /internal-files/ 직접 요청 404, X-Accel-Redirect 파일 전송, WebSocket 101, 3MB 업로드 200·12MB 413, 색 전환이 모두 같았다. 배포 스크립트 테스트 14개 통과, docker compose config 통과, npm run build 성공. 백엔드 코드는 바꾸지 않아 백엔드 테스트는 실행하지 않았다.
+
+미완료: 실제 Next.js·백엔드를 연결한 상태와 실제 서버에서는 확인하지 않았다. 호스트 nginx는 저장소 밖이라 서버에서 따로 업데이트해야 한다(docs/deployment-operations.md). 커밋·푸시·배포는 하지 않았다.
+
+### Campfire 알림 워크플로 삭제
+
+사용자 요청으로 .github/workflows/notify.yml을 지웠다. 포크(JoostLean/DevMozip)에는 CAMPFIRE_WEBHOOK_URL이 없어 푸시마다 실패하는 알림이며, 원격에서는 사용자가 먼저 비활성화했다. CI/CD(deploy.yml)는 바꾸지 않았다.
+
+변경 파일: .github/workflows/notify.yml(삭제), docs/ai-progress.md. 검증: 다른 파일의 참조는 과거 기록뿐임을 확인, npm run build 성공. 커밋·푸시는 하지 않았다.
+
+### setup-host.sh를 새 도메인용으로 변경
+
+사용자 요청으로 deploy/setup-host.sh를 joostlean.is-a.dev/devmozip 연결용으로 바꿨다. 새 서버에는 이 도메인의 443 server 블록과 인증서가 이미 있어, 가상 호스트를 만들고 Certbot을 실행하던 방식 대신 기존 블록에 include 한 줄만 추가한다.
+
+- 바꾸기 전에 3002 헬스체크, 현재 nginx 설정, 443 블록이 하나인지를 확인한다. 이전 파일을 보관하고 실패하면 모두 되돌린다. 다시 실행해도 include는 한 번만 들어간다.
+- real_ip_header 설정이 없을 때만 Cloudflare 주소 목록을 받아 실제 접속 IP를 복원한다.
+
+변경 파일: deploy/setup-host.sh, docs(deployment-operations·setup-after-ai·ai-progress).
+
+검증: 임시 Ubuntu 26.04 컨테이너의 nginx 1.28.3과 가짜 팀 nginx로 8가지를 확인했다. 정상 연결(루트 유지, 화면·이미지·WebSocket 경로, 9MB 200·12MB 413, IP 헤더 위조 차단), 재실행, 3002 중지, 경로 중복으로 nginx -t 실패 시 복구, 443 블록 없음·두 개, 한 줄 설정, Cloudflare 목록 수신 실패. npm run build 성공.
+
+미완료: 실제 서버의 nginx 설정은 보지 못했고 실행하지 않았다. 커밋·푸시·배포는 하지 않았다.

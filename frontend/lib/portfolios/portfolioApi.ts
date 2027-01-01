@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/basePath';
 import type { PortfolioDetail, PortfolioPage, PortfolioSummary } from '@/types/portfolioApi';
 import { parsePortfolioDocument } from './portfolioDocument';
 import { profileImageUrl, validProfileSlug } from '@/lib/profiles/profileDetail';
@@ -48,7 +49,7 @@ export function portfolioPagination(params: URLSearchParams): { page: number; si
 }
 export class PortfolioRequestError extends Error { constructor(public readonly status: number, message: string) { super(message); } }
 async function get(path: string, signal?: AbortSignal): Promise<unknown> {
-    const response = await fetch(path, { cache: 'no-store', signal });
+    const response = await apiFetch(path, { cache: 'no-store', signal });
     if (!response.ok) { const body = await response.json().catch(() => null); throw new PortfolioRequestError(response.status, typeof body?.message === 'string' ? body.message : '포트폴리오를 불러오지 못했어요.'); }
     return response.json();
 }

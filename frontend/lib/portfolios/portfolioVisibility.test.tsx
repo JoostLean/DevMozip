@@ -11,7 +11,7 @@ describe('포트폴리오 공개 범위 요청·화면', () => {
         const fetch = vi.fn().mockResolvedValue(Response.json(next)); vi.stubGlobal('fetch', fetch);
         expect((await changePortfolioVisibility(detail, 'PRIVATE')).portfolio.visibility).toBe('PRIVATE');
         expect(fetch).toHaveBeenCalledTimes(1); const [url, init] = fetch.mock.calls[0];
-        expect(url).toBe('/api/portfolios/11/visibility'); expect(init.method).toBe('PATCH');
+        expect(url).toBe('/devmozip/api/portfolios/11/visibility'); expect(init.method).toBe('PATCH');
         expect(JSON.parse(init.body)).toEqual({ visibility: 'PRIVATE', expectedUpdatedAt: '2026-11-10T12:00:00' });
     });
     it('409이면 기존 정보를 변경하거나 자동으로 덮어쓰지 않는다', async () => {

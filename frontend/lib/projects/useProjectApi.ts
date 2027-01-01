@@ -1,9 +1,10 @@
 'use client';
+import { apiFetch } from '@/lib/basePath';
 import {useEffect,useState} from 'react';
 import {useAuth} from '@/lib/state/authStore';
 export class ProjectApiError extends Error{constructor(message:string,public status:number){super(message);}}
 export async function projectRequest<T>(path:string,method='GET',body?:unknown,signal?:AbortSignal):Promise<T>{
- const response=await fetch('/api/projects'+path,{method,credentials:'same-origin',headers:body===undefined?undefined:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal,cache:'no-store'});
+ const response=await apiFetch('/api/projects'+path,{method,credentials:'same-origin',headers:body===undefined?undefined:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal,cache:'no-store'});
  if(response.status===204)return undefined as T;
  let data;try{data=await response.json();}catch{throw new ProjectApiError('서버 응답을 확인하지 못했습니다. 중복 요청 전에 저장 상태를 확인해 주세요.',502);}
  if(!response.ok)throw new ProjectApiError(typeof data.message==='string'?data.message:'요청을 처리하지 못했습니다.',response.status);

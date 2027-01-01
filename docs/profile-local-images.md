@@ -50,7 +50,7 @@ IMAGE_STORAGE=/absolute/path/to/public/images
 
 DB에는 같은 출처 경로(/images/...)만 저장하므로 공개 주소 설정이 필요 없다.
 업로드 폴더(/public/images/)는 Git에서 제외했다.
-컨테이너로 실행할 때 파일을 보존하려면 프로젝트 폴더의 public을 연결한다(compose.override.yaml·compose.prod.yaml의 ./public:/public).
+컨테이너로 실행할 때 파일을 보존하려면 폴더를 연결한다. 개발은 프로젝트 폴더의 public(compose.override.yaml의 ./public:/public), 운영은 서버의 /srv/DevMozip/public(compose.prod.yaml의 /srv/DevMozip/public:/public)이다.
 S3·외부 저장소는 추가하지 않았다.
 
 기존 인증·DB 실행 설정이 필요하다. 제공된 local H2 설정만으로 인증 담당 브랜치가 자동 통합되지는 않는다.

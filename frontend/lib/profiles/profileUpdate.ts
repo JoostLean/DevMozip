@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/basePath';
 import { parseProfileDetail, parseOwnProfileDetail } from './profileDetail';
 import type { ProfileDetail, OwnProfileDetail, ProfileUpdateInput, ProfileImageKind, ProfileImageResult } from '@/types/profileDetail';
 
@@ -5,7 +6,7 @@ export class ProfileSaveError extends Error {
     constructor(public status: number, message: string) { super(message); }
 }
 async function request(path: string, init: RequestInit = {}) {
-    const response = await fetch(path, { ...init, cache: 'no-store' });
+    const response = await apiFetch(path, { ...init, cache: 'no-store' });
     if (!response.ok) {
         const body = await response.json().catch(() => null);
         throw new ProfileSaveError(response.status, typeof body?.message === 'string' ? body.message : '요청을 완료하지 못했어요.');

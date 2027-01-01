@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/basePath';
 import { AiApiError } from './aiApi';
 
 export interface AiUsage {
@@ -20,7 +21,7 @@ export function parseAiUsage(value: unknown): AiUsage {
     return result;
 }
 export async function fetchAiUsage(signal: AbortSignal): Promise<AiUsage> {
-    const response = await fetch('/api/ai/usage', { cache: 'no-store', signal });
+    const response = await apiFetch('/api/ai/usage', { cache: 'no-store', signal });
     if (!response.ok) throw new AiApiError(response.status, '사용량을 불러오지 못했습니다. 다시 확인해 주세요.');
     return parseAiUsage(await response.json());
 }

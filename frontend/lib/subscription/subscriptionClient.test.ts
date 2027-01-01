@@ -22,8 +22,8 @@ describe('결제 흐름 (BFF + 포트원 SDK)', () => {
         expect(await startSubscription(1, 'KAKAO_PAY')).toEqual({ status: 'success' });
         expect(doubles.requestBillingKey).toHaveBeenCalledWith(start);
         expect(calls()).toEqual([
-            ['/api/payments/checkout', 'POST', JSON.stringify({ planId: 1, provider: 'KAKAO_PAY' })],
-            ['/api/payments/confirm', 'POST', JSON.stringify({ orderId: 'order-1', billingKey: 'billing-key-1' })],
+            ['/devmozip/api/payments/checkout', 'POST', JSON.stringify({ planId: 1, provider: 'KAKAO_PAY' })],
+            ['/devmozip/api/payments/confirm', 'POST', JSON.stringify({ orderId: 'order-1', billingKey: 'billing-key-1' })],
         ]);
     });
     it('결제창을 닫으면 취소, 오류면 실패로 끝내고 승인하지 않는다', async () => {
@@ -32,7 +32,7 @@ describe('결제 흐름 (BFF + 포트원 SDK)', () => {
         doubles.requestBillingKey.mockResolvedValueOnce({ status: 'cancelled' }).mockResolvedValueOnce({ status: 'failed' });
         expect(await startSubscription(1, 'KAKAO_PAY')).toEqual({ status: 'failed', code: 'cancelled' });
         expect(await startSubscription(1, 'KAKAO_PAY')).toEqual({ status: 'failed', code: 'failed' });
-        expect(calls().every(([url]) => url === '/api/payments/checkout')).toBe(true);
+        expect(calls().every(([url]) => url === '/devmozip/api/payments/checkout')).toBe(true);
     });
     it('모바일 결제창으로 이동하면 승인은 결과 주소가 맡는다', async () => {
         fetchMock.mockResolvedValue(json(201, start));
@@ -66,11 +66,11 @@ describe('조회와 해지', () => {
     it('결제 내역은 페이지와 크기를 붙여 요청한다', async () => {
         fetchMock.mockResolvedValue(json(200, { items: [], page: 2, size: 20, hasNext: false }));
         await fetchPaymentHistory(2);
-        expect(calls()[0][0]).toBe('/api/payments/me?page=2&size=20');
+        expect(calls()[0][0]).toBe('/devmozip/api/payments/me?page=2&size=20');
     });
     it('해지 실패는 서버 문구로 알린다', async () => {
         fetchMock.mockResolvedValue(json(409, { message: '해지할 수 있는 구독이 없습니다.' }));
         await expect(cancelSubscription()).rejects.toThrow('해지할 수 있는 구독이 없습니다.');
-        expect(calls()[0].slice(0, 2)).toEqual(['/api/subscription/cancel', 'POST']);
+        expect(calls()[0].slice(0, 2)).toEqual(['/devmozip/api/subscription/cancel', 'POST']);
     });
 });

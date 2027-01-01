@@ -182,7 +182,7 @@ describe('AI 서버 연동과 재시도', () => {
         await home().recommendChat();
         expect(vi.mocked(fetch).mock.calls[3][1]?.headers).toMatchObject({ 'Idempotency-Key': key });
         expect(home().conversation!.pendingRecommendation).toBeUndefined();
-        expect(vi.mocked(fetch).mock.calls[2][0]).toBe('/api/ai/conversations/71');
+        expect(vi.mocked(fetch).mock.calls[2][0]).toBe('/devmozip/api/ai/conversations/71');
         expect(JSON.parse(String(vi.mocked(fetch).mock.calls[3][1]?.body))).toMatchObject({ replay: true, messageId: 81 });
     });
     it('한도 초과로 생성되지 않은 추천의 대기 키는 제거해 이후 신규 실행을 허용한다', async () => {
@@ -348,7 +348,7 @@ describe('AI 메시지 분석 재시도', () => {
         expect(home().conversation!.pendingAnalysisKey).toBeUndefined();
         expect(home().conversation!.messages).toHaveLength(2);
         const posts = fetch.mock.calls.filter(([, init]) => init?.method === 'POST');
-        expect(posts.map(([url]) => url)).toEqual(['/api/ai/conversations', '/api/ai/conversations/sync', '/api/ai/conversations/71/messages', '/api/ai/conversations/71/messages']);
+        expect(posts.map(([url]) => url)).toEqual(['/devmozip/api/ai/conversations', '/devmozip/api/ai/conversations/sync', '/devmozip/api/ai/conversations/71/messages', '/devmozip/api/ai/conversations/71/messages']);
         expect(JSON.parse(posts[2][1]!.body as string)).toEqual(JSON.parse(posts[3][1]!.body as string));
     });
 });
@@ -370,7 +370,7 @@ it('완성된 UI 조건은 분석 전에 기존 sync로 서버에 전달한다',
             assistantMessage: { id: 83, role: 'ASSISTANT', content: '어떤 것을 배우고 싶으세요?', createdAt: message.createdAt },
             currentConditions: toAiConditions(c.requirements), analysis: {}, replayed: false, readyForRecommendation: true }));
     await home().analyzeChat();
-    expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/api/ai/conversations', '/api/ai/conversations/sync', '/api/ai/conversations/81/messages']);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/devmozip/api/ai/conversations', '/devmozip/api/ai/conversations/sync', '/devmozip/api/ai/conversations/81/messages']);
     expect(JSON.parse(fetch.mock.calls[1][1]!.body as string).conditions).toEqual(toAiConditions(c.requirements));
 });
 
@@ -392,7 +392,7 @@ it.each([{}, { stacks: ['Java'] }, { duration: '3개월', roles: [{ name: '백�
             assistantMessage: { id: 83, role: 'ASSISTANT', content: '선택값을 참고할게요.', createdAt: message.createdAt },
             currentConditions: conditions, analysis: {}, replayed: false, readyForRecommendation: false }));
     await home().analyzeChat();
-    expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/api/ai/conversations', '/api/ai/conversations/sync', '/api/ai/conversations/81/messages']);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/devmozip/api/ai/conversations', '/devmozip/api/ai/conversations/sync', '/devmozip/api/ai/conversations/81/messages']);
     expect(JSON.parse(fetch.mock.calls[1][1]!.body as string).conditions).toEqual(conditions);
     expect(home().conversation!.requirements).toEqual(c.requirements);
     await expect(home().recommendChat()).rejects.toThrow('관심 분야·경력·기간');

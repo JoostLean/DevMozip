@@ -1,4 +1,5 @@
 'use client';
+import { apiFetch } from '@/lib/basePath';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { syncServerSession } from '@/lib/state/authStore';
@@ -14,7 +15,7 @@ export function ClientReady({ children }: { children: ReactNode }) {
         let active = true;
         async function sync() {
             try {
-                const response = await fetch('/api/auth/session', { cache: 'no-store' });
+                const response = await apiFetch('/api/auth/session', { cache: 'no-store' });
                 if (!response.ok) throw new Error('세션 확인 실패');
                 const snapshot = await response.json();
                 if (active) { syncServerSession(snapshot); setReady(true); setError(false); }

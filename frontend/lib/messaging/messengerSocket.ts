@@ -1,3 +1,4 @@
+import { apiFetch, withBasePath } from '@/lib/basePath';
 // 메신저 WebSocket 연결(11.8). 신호만 받고 본문은 BFF로 조회한다. 1:1과 프로젝트 채팅이 연결 하나를 함께 쓴다.
 export type MessengerRoomType = 'direct' | 'project';
 
@@ -56,13 +57,14 @@ export function parseMessengerFrame(data: unknown): MessengerSignal | 'ping' | n
 /**
  * 연결 주소. HTTPS 페이지는 같은 Origin의 wss로 연결한다(운영은 nginx가 백엔드로 넘긴다).
  * HTTP 페이지는 portOverride가 있으면 그 포트의 백엔드로 바로 연결한다. 쿠키는 포트를 구분하지 않는다.
+ * 같은 주소로 연결할 때는 사이트 하위 경로를 붙이고, 백엔드로 바로 연결할 때는 붙이지 않는다.
  */
 export function messengerSocketUrl(location: { protocol: string; host: string; hostname: string }, portOverride?: string): string | null {
-    if (location.protocol === 'https:') return `wss://${location.host}${PATH}`;
+    if (location.protocol === 'https:') return `wss://${location.host}${withBasePath(PATH)}`;
     if (location.protocol !== 'http:') return null;
     const port = portOverride?.trim();
     if (port && /^[1-9][0-9]{0,4}$/.test(port) && Number(port) <= 65535) return `ws://${location.hostname}:${port}${PATH}`;
-    return `ws://${location.host}${PATH}`;
+    return `ws://${location.host}${withBasePath(PATH)}`;
 }
 
 export interface MessengerSocketOptions {
@@ -192,7 +194,7 @@ export function createMessengerSocket(options: MessengerSocketOptions) {
 /** /api/auth/session을 불러 토큰을 갱신하고 로그인 상태를 확인한다. 연결 실패는 알 수 없음으로 둔다. */
 export async function checkMessengerSession(): Promise<SessionState> {
     try {
-        const response = await fetch('/api/auth/session', { cache: 'no-store' });
+        const response = await apiFetch('/api/auth/session', { cache: 'no-store' });
         if (!response.ok) return 'unknown';
         const body = await response.json() as { identity?: unknown };
         return body?.identity ? 'active' : 'expired';

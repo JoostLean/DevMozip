@@ -52,13 +52,13 @@ describe('쓰기 요청', () => {
         const d = portfolioDetailFixture(); d.canEdit = true;
         const fetcher = vi.fn().mockResolvedValue(Response.json(d, { status: 201 })); vi.stubGlobal('fetch', fetcher);
         expect((await savePortfolio(input(), 'PRIVATE')).portfolio.id).toBe(11);
-        expect(fetcher).toHaveBeenCalledTimes(1); expect(fetcher.mock.calls[0][0]).toBe('/api/portfolios'); expect(fetcher.mock.calls[0][1].method).toBe('POST');
+        expect(fetcher).toHaveBeenCalledTimes(1); expect(fetcher.mock.calls[0][0]).toBe('/devmozip/api/portfolios'); expect(fetcher.mock.calls[0][1].method).toBe('POST');
     });
     it('수정은 PUT과 원래 버전을 전송한다', async () => {
         const d = portfolioDetailFixture(); d.canEdit = true; d.portfolio.updatedAt = '2026-11-02T12:00:00';
         const fetcher = vi.fn().mockResolvedValue(Response.json(d)); vi.stubGlobal('fetch', fetcher);
         await savePortfolio(input(), 'PUBLIC', d);
-        expect(fetcher.mock.calls[0][0]).toBe('/api/portfolios/11'); expect(JSON.parse(fetcher.mock.calls[0][1].body)).toHaveProperty('expectedUpdatedAt', d.portfolio.updatedAt);
+        expect(fetcher.mock.calls[0][0]).toBe('/devmozip/api/portfolios/11'); expect(JSON.parse(fetcher.mock.calls[0][1].body)).toHaveProperty('expectedUpdatedAt', d.portfolio.updatedAt);
     });
     it('충돌·실패를 자동 재전송하지 않는다', async () => {
         const fetcher = vi.fn().mockResolvedValue(Response.json({ message: '충돌' }, { status: 409 })); vi.stubGlobal('fetch', fetcher);

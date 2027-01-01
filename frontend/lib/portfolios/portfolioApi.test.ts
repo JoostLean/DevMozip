@@ -88,6 +88,6 @@ describe('화면 요청', () => {
         const fetcher = vi.fn().mockResolvedValue(Response.json(portfolioDetailFixture())); vi.stubGlobal('fetch', fetcher);
         const controller = new AbortController();
         await expect(fetchPortfolioDetail('12', controller.signal)).rejects.toThrow('일치');
-        expect(fetcher).toHaveBeenCalledWith('/api/portfolios/12', { cache: 'no-store', signal: controller.signal });
+        expect(fetcher).toHaveBeenCalledWith('/devmozip/api/portfolios/12', { cache: 'no-store', signal: controller.signal });
     });
 });

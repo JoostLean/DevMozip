@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import styles from '../_components/SubscriptionPage.module.css';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -44,7 +45,7 @@ export default function CheckoutPage() {
             if (result.status === 'success') {
                 // BFF가 바뀐 역할(PREMIUM)로 토큰을 재발급했다. 새 문서로 이동해 로그인 상태를 다시 읽는다.
                 // 뒤로 가기로 결제 페이지에 돌아오지 않도록 기록을 바꾼다.
-                window.location.replace('/subscription/manage?payment=success');
+                window.location.replace(withBasePath('/subscription/manage?payment=success'));
                 return;
             }
             // 모바일은 결제창이 결과 주소로 이동한다. 이동하는 동안 버튼을 막아 둔다.

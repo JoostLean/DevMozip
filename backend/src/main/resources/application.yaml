@@ -94,7 +94,8 @@ management:
     health:
       show-details: never
 
-# 메신저 WebSocket. 쿠키로 인증하므로 이 Origin만 연결할 수 있고, 값이 없으면 모든 연결을 거부한다
+# 메신저 WebSocket. 쿠키로 인증하므로 이 Origin만 연결할 수 있고, 값이 없으면 모든 연결을 거부한다.
+# DOMAINNAME의 하위 경로는 MessengerRealtimeProperties가 떼고 비교한다
 messenger:
   realtime:
     allowed-origin: ${DOMAINNAME:}
@@ -120,7 +121,7 @@ management:
       enabled: false
 # DOMAINNAME이 없어도 콘솔에 출력한 재설정 링크를 그대로 쓸 수 있게 한다
 password-reset:
-  base-url: ${DOMAINNAME:http://localhost:3000}
+  base-url: ${DOMAINNAME:http://localhost:3000/devmozip}
 # 모바일 결제 결과 주소도 같은 기본값을 쓴다
 payment:
-  domain-name: ${DOMAINNAME:http://localhost:3000}
+  domain-name: ${DOMAINNAME:http://localhost:3000/devmozip}

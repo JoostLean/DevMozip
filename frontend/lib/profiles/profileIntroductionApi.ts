@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/basePath';
 import type { ProfileIntroductionDetail } from '@/types/profileIntroduction';
 import { ProfileSaveError } from './profileUpdate';
 
@@ -16,9 +17,9 @@ async function responseBody(response: Response) {
     return parseIntroduction(await response.json());
 }
 export async function fetchIntroduction(slug: string, own: boolean, signal?: AbortSignal) {
-    return responseBody(await fetch(`/api/profiles/${own ? 'me' : encodeURIComponent(slug)}/introduction`, { cache: 'no-store', signal }));
+    return responseBody(await apiFetch(`/api/profiles/${own ? 'me' : encodeURIComponent(slug)}/introduction`, { cache: 'no-store', signal }));
 }
 export async function saveIntroduction(introduction: string, format: ProfileIntroductionDetail['format']) {
-    return responseBody(await fetch('/api/profiles/me/introduction', { method: 'PUT', cache: 'no-store',
+    return responseBody(await apiFetch('/api/profiles/me/introduction', { method: 'PUT', cache: 'no-store',
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ introduction, format }) }));
 }
