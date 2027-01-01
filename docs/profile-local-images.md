@@ -26,6 +26,11 @@ WebP는 TwelveMonkeys imageio-webp 3.15.0 플러그인을 사용한다.
 Member의 DynamicUpdate로 변경한 컬럼만 갱신한다.
 같은 회원의 이미지 변경/삭제 요청은 DB 쓰기 잠금으로 직렬화한다.
 
+브라우저는 업로드 전에 이미지의 설명 정보(XMP·주석 등)를 뺀다(frontend/lib/utils/imageMetadata.ts).
+배포 주소(is-a.dev)의 Cloudflare 보안 규칙이 이 정보 때문에 이미지를 403으로 막아 서버에 도착하지 못하는 경우를 줄이기 위해서다.
+이 정보가 없는 이미지도 데이터가 규칙에 걸리면 막힌다. 완전히 없애려면 도메인의 Cloudflare 경유(is-a.dev 등록 파일의 proxied)를 꺼야 한다.
+다시 압축하지 않아 화질은 그대로이고, 사진 방향(EXIF)과 색상 정보(ICC)는 남긴다.
+
 ## 저장과 정리
 
 - 저장 폴더: IMAGE_STORAGE. 기본 ../public/images(backend 폴더에서 실행할 때 프로젝트 루트의 public/images), 운영 /public/images. 게시글 이미지와 같은 폴더이며 파일 이름 접두어로 구분한다.

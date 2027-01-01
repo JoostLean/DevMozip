@@ -15,6 +15,7 @@
   - FILE_ACCEL_REDIRECT=true(nginx가 있는 운영): 파일 내용 없이 X-Accel-Redirect: /internal-files/{id}.{확장자}와 Content-Type·Content-Disposition·Cache-Control만 응답한다. BFF는 이 헤더가 요청한 id의 이미지·PDF 파일을 가리킬 때만 넘기고, nginx가 내부 전용 경로에서 파일을 보낸다.
   - false(기본값, nginx 없이 실행): 권한 확인 뒤 백엔드가 바이트를 응답한다.
 - 이미지 PNG/JPEG/WebP 256KB 이하, 실제 이미지 디코딩·1,600만 화소 제한. PDF는 10MB 이하, MIME·확장자·PDF 서명 확인. 악성 문서 검사/내용 분석을 제공하는 기능은 아니다.
+- 브라우저는 업로드 전에 이미지와 PDF의 설명 정보(XMP)를 지운다. PDF는 같은 길이의 공백으로 덮고, 전자서명된 PDF는 그대로 보낸다. 이유와 한계는 docs/profile-local-images.md와 같다.
 - PDF는 attachment 다운로드, 이미지는 inline. Cache-Control no-store, nosniff 및 sandbox 헤더 사용.
 - 전체 multipart 요청 한도 11MB, 파일 한도 10MB. 기존 프로필 이미지의 서비스 256KB 제한은 유지된다. BFF도 실제 읽은 바이트 기준으로 11MB를 제한한다.
 - 경로 조작·제어 문자가 들어간 이름과 손상/위장 이미지를 거절하며 원래 이름을 저장 경로로 사용하지 않는다.

@@ -200,6 +200,7 @@
 - 작성이 실패하면 이미 쓴 파일을 지운다. 파일 저장이 실패하면 503 "이미지를 저장하지 못했습니다."이며 게시글도 저장하지 않는다.
 - 제공: nginx가 `/images/`로 폴더를 직접 제공한다(`nginx/server.conf`, `nginx/local.conf`). nginx 없이 실행하면 Next.js의 Route Handler `app/images/[filename]/route.ts`가 실행 시의 `BACKEND_URL`로 백엔드 `GET /images/{filename}`을 불러 같은 폴더의 파일을 제공한다(`next.config.ts`의 rewrites는 주소가 빌드할 때 고정되어 쓰지 않는다). 파일 이름은 `기능접두어_이름.png|jpg|webp|gif` 형식만 받는다.
 - 권한 확인 없이 제공하므로 숨긴 글의 이미지도 주소를 알면 볼 수 있다.
+- 브라우저는 업로드 전에 이미지의 설명 정보(XMP·주석 등)를 뺀다. 이유와 한계는 docs/profile-local-images.md와 같다.
 
 ## 오류
 

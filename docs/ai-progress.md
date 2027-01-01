@@ -2518,3 +2518,44 @@ PR #1 병합(2a2962b)으로 새 서버 첫 배포가 성공했고, https://joost
 변경 파일: deploy/setup-host.sh, docs/ai-progress.md.
 
 검증: 임시 컨테이너(Ubuntu 26.04)의 실제 nginx에서 두 파일 상태와 비교했다. 5개 경로의 응답·전달 헤더와 업로드 크기 제한(10MB 통과, 12MB 413)이 같았다. 이미 연결된 서버를 바꾸는 명령, 새 스크립트 재실행, 처음부터 실행도 확인했다. npm run build 성공.
+
+### 배포 서버용 예시 데이터 SQL 추가
+
+사용자 요청으로 새 서버에 넣을 예시 데이터를 준비했다. 기존 `members_data.sql`은 H2 전용 문법이고 비밀번호가 공개된 관리자 계정이 있으며, `project-demo-data.sql`은 실제 회원이 아닌 임시 ID를 쓰고 모집 날짜가 지나 새 서버에 쓰지 않는다.
+
+- 신규 docs/sql/service-demo-data.sql: 회원 6, 프로젝트 8(모집 중 4·모집 완료 1·진행 중 1·완료 2), 게시글 10(퍼간 글 2 포함), 댓글 8, 좋아요 32, 팔로우 13, 리뷰 7.
+- 예시 회원은 비밀번호와 카카오 연결이 없어 로그인할 수 없고 권한은 모두 USER다. 이메일은 `@devmozip.test`이며 소개에 예시 프로필임을 적었다.
+- 날짜는 실행한 날 기준이다. 다시 실행해도 중복되지 않는다.
+
+변경 파일: docs/sql/service-demo-data.sql, docs/ai-progress.md.
+
+검증: 임시 PostgreSQL 17·Redis와 실제 백엔드에서 배포 서버와 같은 순서로 적용했다. 두 번 실행해도 건수가 같았다. 프로젝트·피드·탐색·프로필·리뷰 조회 200, 예시 회원 로그인 401. 새로 가입한 회원의 팔로우·댓글·좋아요·포트폴리오 작성·첨부 지원·삭제가 정상이었고 백엔드 ERROR 로그는 없었다. 배포 빌드의 메인·프로젝트·SNS·프로필 화면을 브라우저 캡처로 확인했다. npm run build 성공.
+
+미완료: 배포 서버에는 실행하지 않았다. 예시 데이터만 골라 지우는 SQL은 만들지 않았다. 커밋·푸시는 하지 않았다.
+
+### 프로필·배너 이미지 업로드 403 수정
+
+배포 주소에서 프로필 이미지 업로드가 403으로 실패했다. 사용 중인 도메인이 Cloudflare를 경유하도록 설정되어 "WAF Block" 화면이 표시되었고, 서버 nginx 로그에는 브라우저 요청이 없었다. 공개 주소로 비교한 결과, 편집 프로그램이 넣은 설명 정보(XMP)가 든 JPEG·PNG·WebP가 막히고 같은 이미지에서 이 정보를 빼면 통과했다.
+
+- 신규 frontend/lib/utils/imageMetadata.ts: 다시 압축하지 않고 설명 정보만 뺀다. 사진 방향과 색상 정보는 남기고, 구조를 읽지 못하면 원본을 보낸다.
+- frontend/lib/profiles/profileUpdate.ts: 프로필·배너 업로드 전에 적용했다.
+
+변경 파일: 위 2개, imageMetadata.test.ts, profileUpdate.test.ts, docs/profile-local-images.md, docs/ai-progress.md.
+
+검증: 막히던 JPEG·PNG·WebP 3개가 수정 후 공개 주소를 통과했고(로그인 없이 보내 401) 화소가 원본과 같았다. 프론트 테스트 175개 파일 / 1,843개 통과(새 테스트 13개), typecheck·변경 파일 ESLint 통과, npm run build 성공. 백엔드는 바꾸지 않아 실행하지 않았다.
+
+미완료: 로그인한 브라우저에서 실제 사진으로 올리는 것은 배포 후 확인해야 한다. 게시글 이미지와 포트폴리오 이미지·PDF 업로드는 원본을 그대로 보내므로 같은 차단이 생길 수 있으며 이번에 바꾸지 않았다. 커밋·푸시·배포는 하지 않았다.
+
+### 게시글·포트폴리오 업로드에도 설명 정보 제거 적용
+
+사용자 요청으로 게시글 이미지와 포트폴리오 이미지·PDF에도 같은 처리를 넣었다.
+
+- frontend/lib/utils/imageMetadata.ts: GIF를 추가했다. 반복 설정과 모든 장면은 남긴다.
+- 신규 frontend/lib/utils/pdfMetadata.ts: PDF의 설명 정보를 같은 길이의 공백으로 덮는다. 전자서명된 PDF는 원본을 보낸다.
+- frontend/lib/social/feedApi.ts, frontend/lib/portfolios/portfolioFiles.ts: 전송 전에 적용했다.
+
+변경 파일: 위 4개와 테스트 4개(imageMetadata·pdfMetadata·feedApi·portfolioFiles), docs(feed-api·portfolio-files-api·profile-local-images·ai-progress).
+
+검증: 프론트 테스트 176개 파일 / 1,855개 통과(새 테스트 12개), typecheck·변경 파일 ESLint 통과, npm run build 성공. 막히던 시험용 PDF 2개가 처리 후 공개 주소를 통과했고(로그인 없이 보내 401) 쪽수·제목·본문이 같았다. 처리한 이미지의 화소도 원본과 같았다. 백엔드는 바꾸지 않아 실행하지 않았다.
+
+**해결되지 않은 문제:** 설명 정보만이 원인이라는 앞 절의 판단은 불완전했다. 설명 정보가 없는 시험용 이미지 6장 중 1장이 요청 방식과 관계없이 계속 막혔고, 설명 정보를 뺀 JPEG·WebP도 막힌 경우가 있었다. 이 처리는 차단을 줄일 뿐이며 프로필·배너도 마찬가지다. 서버로 직접 보낸 요청은 막히지 않았으므로, 완전히 해결하려면 is-a.dev 등록 파일에서 Cloudflare 경유(proxied)를 꺼야 한다. 커밋·푸시·배포는 하지 않았다.

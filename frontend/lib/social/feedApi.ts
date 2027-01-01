@@ -1,4 +1,5 @@
 import { apiFetch } from '@/lib/basePath';
+import { stripImageMetadata } from '@/lib/utils/imageMetadata';
 import type {
     FeedAuthor, FeedBookmarkResult, FeedCategoryCode, FeedComment, FeedLikeResult, FeedListMode, FeedListQuery,
     FeedMyRepost, FeedOriginal, FeedPage, FeedPost, FeedPostDraft, FeedReportResult, FeedSortValue,
@@ -307,8 +308,9 @@ export function readFeedPost(postId: number, storage: ViewStorage | undefined, s
     return pending;
 }
 
-export function saveFeedPost(draft: FeedPostDraft, postId?: number) {
-    return request(postId ? `/api/feeds/${postId}` : '/api/feeds', { method: postId ? 'PUT' : 'POST', body: feedDraftForm(draft, !!postId) },
+export async function saveFeedPost(draft: FeedPostDraft, postId?: number) {
+    const files = await Promise.all(draft.files.map(stripImageMetadata));
+    return request(postId ? `/api/feeds/${postId}` : '/api/feeds', { method: postId ? 'PUT' : 'POST', body: feedDraftForm({ ...draft, files }, !!postId) },
         parseFeedPost, '게시글을 저장하지 못했어요. 입력 내용은 그대로 있어요.');
 }
 
