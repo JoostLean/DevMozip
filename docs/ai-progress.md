@@ -2480,3 +2480,13 @@ README PR #155 최종 갱신 검증: develop 8463c18을 병합했고 충돌은 �
 검증: 임시 Ubuntu 26.04 컨테이너의 nginx 1.28.3과 가짜 팀 nginx로 8가지를 확인했다. 정상 연결(루트 유지, 화면·이미지·WebSocket 경로, 9MB 200·12MB 413, IP 헤더 위조 차단), 재실행, 3002 중지, 경로 중복으로 nginx -t 실패 시 복구, 443 블록 없음·두 개, 한 줄 설정, Cloudflare 목록 수신 실패. npm run build 성공.
 
 미완료: 실제 서버의 nginx 설정은 보지 못했고 실행하지 않았다. 커밋·푸시·배포는 하지 않았다.
+
+### 자동 배포 폴더를 /opt/DevMozip으로 변경
+
+사용자가 서버에 `~/DevMozip` 바로가기를 만들지 않기로 해, 자동 배포가 새 서버의 프로젝트 폴더 `/opt/DevMozip`으로 바로 들어가게 했다.
+
+변경 파일: .github/workflows/deploy.yml(`cd` 경로 한 줄), docs(deployment-operations·setup-after-ai·ai-progress).
+
+검증: 워크플로 YAML 읽기와 배포 스크립트 문법 확인, npm run build 성공. 배포 스크립트 테스트는 커밋된 내용(LF)으로 14개 통과했다. Windows 작업 폴더에서 그대로 실행하면 CRLF 줄바꿈 때문에 12개가 실패하며, 이번 변경과 무관하다.
+
+미완료: 실제 서버에서 실행하지 않았다. 커밋·푸시·배포는 하지 않았다.

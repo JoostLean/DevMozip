@@ -141,7 +141,7 @@ fi
 chmod 600 ~/DevMozip/.env
 ```
 
-경로는 워크플로의 `cd ~/DevMozip`과 정확히 같아야 한다. 비공개 저장소라면 호스트의 git 읽기 인증도 별도로 준비한다.
+위 명령은 이전 서버의 기록이다. 2027-01-01부터 프로젝트 폴더는 새 서버의 `/opt/DevMozip`이며, 워크플로(.github/workflows/deploy.yml)의 `cd /opt/DevMozip`과 정확히 같아야 한다. 비공개 저장소라면 호스트의 git 읽기 인증도 별도로 준비한다.
 
 .env의 IMAGE_PREFIX는 **ghcr.io/likelion-backendschool-9th/devmozip**(소문자), IMAGE_TAG는 latest로 설정한다. 자동 배포는 검증된 커밋 sha 태그로 덮어쓴다. COMPOSE_PROJECT_NAME은 팀별 고유 값, TEAM_PORT는 할당된 3002이다. DB_NAME, DB_USER, DB_PASSWORD, JWT_SECRET, AUTH_USER_USERNAME, AUTH_USER_PASSWORD, AUTH_ADMIN_USERNAME, AUTH_ADMIN_PASSWORD를 채운다. DB 이름/사용자 기본 예시는 devmozip이다. 비밀번호·JWT_SECRET은 팀마다 새로 만든다. JWT_SECRET이 같으면 다른 팀 토큰의 서명을 신뢰할 수 있어 위험하다. 운영에서는 AUTH_MODE=server가 고정된다. 카카오 로그인을 쓰려면 KAKAO_REST_API, KAKAO_CLIENT_SECRET, KAKAO_REDIRECT_URI, DOMAINNAME도 채우고 운영 Redirect URI를 카카오 콘솔에 등록한다. 값이 없으면 카카오 기능만 꺼진다. 비밀번호 재설정 메일을 쓰려면 MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM과 DOMAINNAME을 채운다. DOMAINNAME은 메일 링크의 주소가 되므로 운영 주소여야 한다. 값이 없으면 재설정 요청만 503이다. 프리미엄 결제를 쓰려면 PORTONE_STORE_ID, PORTONE_API_SECRET, TOSS_CHANNEL_KEY, KAKAOPAY_CHANNEL_KEY, PAYMENT_ENCRYPTION_KEY를 채운다. PAYMENT_ENCRYPTION_KEY는 서버에서 따로 만든다. 값이 없으면 결제만 503이다.
 
@@ -177,7 +177,7 @@ rollback은 정지된 이전 컨테이너를 그대로 다시 켠다. 특정 커
 |---|---|
 | build-push denied: permission_denied | Workflow permissions와 조직 패키지 정책 |
 | deploy Permission denied (publickey) | authorized_keys 등록, DEPLOY_SSH_KEY 전체 내용·마지막 줄바꿈 |
-| cd: ~/DevMozip: No such file | 호스트에 정확한 경로로 clone |
+| cd: /opt/DevMozip: No such file | 호스트에 정확한 경로로 clone |
 | compose pull denied/unauthorized | 패키지 공개 또는 호스트 GHCR 로그인 |
 | manifest unknown | IMAGE_PREFIX 소문자·오타, 실제 이미지 태그 존재 여부 |
 | 로그인 후 세션이 사라짐 | 운영 이미지는 Secure 쿠키이므로 호스트 HTTPS 도메인으로 접속 |

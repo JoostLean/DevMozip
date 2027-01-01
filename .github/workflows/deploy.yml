@@ -132,7 +132,7 @@ jobs:
             chmod 700 "$DOCKER_CONFIG/git-askpass"
             export GIT_ASKPASS="$DOCKER_CONFIG/git-askpass"
             export GIT_TERMINAL_PROMPT=0
-            cd ~/DevMozip
+            cd /opt/DevMozip
             test "$(git branch --show-current)" = main
             git pull --ff-only origin main
             test "$(git rev-parse HEAD)" = '${{ github.sha }}'

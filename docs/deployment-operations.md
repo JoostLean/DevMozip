@@ -7,6 +7,7 @@
 사용자 요청으로 서비스 주소를 **https://joostlean.is-a.dev/devmozip** 으로 옮긴다. 코드는 `/devmozip` 하위 경로 기준으로 바뀌었다. 아래 "현재 구성"부터는 이전 서버 기록이며, 새 서버 배포를 마치면 갱신한다.
 
 - 하위 경로는 [frontend/lib/basePath.ts](../frontend/lib/basePath.ts)의 `BASE_PATH` 한 곳에서 정하고 빌드할 때 고정된다. 바꾸면 deploy/blue-green.sh의 헬스체크 경로, nginx/local.conf, 호스트 nginx, `.env`의 DOMAINNAME도 함께 바꾼다.
+- 프로젝트 폴더: 새 서버의 `/opt/DevMozip`(main 브랜치). 자동 배포가 이 경로로 들어가므로 바꾸면 .github/workflows/deploy.yml의 `cd` 경로도 함께 바꾼다. 아래 "현재 구성"부터 나오는 `~/DevMozip`은 이전 서버의 경로다.
 - 서버 `.env`: `DOMAINNAME=https://joostlean.is-a.dev/devmozip`. 메신저 허용 Origin은 이 값에서 하위 경로를 떼어 쓰므로 따로 설정하지 않는다.
 - 카카오 콘솔 Redirect URI: `https://joostlean.is-a.dev/devmozip/api/auth/kakao/callback`.
 - 업로드 파일: 서버의 `/srv/DevMozip/public`(images·files)에 저장한다. 프로젝트를 받은 위치와 관계없이 같은 경로이며 compose.prod.yaml에서 정한다. 폴더 생성과 소유자 설정은 deploy/blue-green.sh가 한다. DB 백업에 포함되지 않으므로 따로 백업한다.
