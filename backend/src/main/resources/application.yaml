@@ -121,7 +121,7 @@ management:
       enabled: false
 # DOMAINNAME이 없어도 콘솔에 출력한 재설정 링크를 그대로 쓸 수 있게 한다
 password-reset:
-  base-url: ${DOMAINNAME:http://localhost:3000/devmozip}
+  base-url: ${DOMAINNAME:http://localhost:3000}
 # 모바일 결제 결과 주소도 같은 기본값을 쓴다
 payment:
-  domain-name: ${DOMAINNAME:http://localhost:3000/devmozip}
+  domain-name: ${DOMAINNAME:http://localhost:3000}

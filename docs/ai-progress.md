@@ -2490,3 +2490,21 @@ README PR #155 최종 갱신 검증: develop 8463c18을 병합했고 충돌은 �
 검증: 워크플로 YAML 읽기와 배포 스크립트 문법 확인, npm run build 성공. 배포 스크립트 테스트는 커밋된 내용(LF)으로 14개 통과했다. Windows 작업 폴더에서 그대로 실행하면 CRLF 줄바꿈 때문에 12개가 실패하며, 이번 변경과 무관하다.
 
 미완료: 실제 서버에서 실행하지 않았다. 커밋·푸시·배포는 하지 않았다.
+
+### 로컬 개발은 하위 경로 없이 실행
+
+사용자 요청으로 `/devmozip` 하위 경로를 배포본에만 적용했다. 로컬 개발 주소는 http://localhost:3000 이다.
+
+- frontend/lib/basePath.ts: `next dev`(NODE_ENV=development)에서는 `BASE_PATH`가 빈 값이고, `next build` 결과물은 그대로 `/devmozip`이다. 로컬에서도 `npm run build && npm start`는 배포본이므로 `/devmozip`이 붙는다.
+- backend application.yaml: local 프로필의 비밀번호 재설정·결제 기본 주소를 http://localhost:3000 으로 되돌렸다.
+- nginx/local.conf: 로컬 HTTPS의 이미지·WebSocket 경로에서 하위 경로를 뺐다. 배포용 nginx/server.conf, deploy/, compose.prod.yaml은 바꾸지 않았다.
+
+변경 파일: frontend/lib/basePath.ts, frontend/lib/basePath.test.ts, backend application.yaml, MailConfigurationIntegrationTest.java, nginx/local.conf, .env.example, README.md, frontend/README.md, docs(deployment-operations·postgresql-development·setup-after-ai·ai-progress).
+
+검증:
+- 프론트 테스트 173개 파일 / 1,830개 통과(새 테스트 1개), typecheck·변경 파일 ESLint 통과, npm run build 성공.
+- `next dev`: `/`·`/login` 200, 보호 페이지는 `/login`으로 이동, `/devmozip` 404. 로그인 화면의 주소에 하위 경로 0건.
+- `next start`(배포 빌드): `/devmozip`·`/devmozip/login`·로고 200, 하위 경로 없는 주소 404.
+- 백엔드 ./gradlew test: 1,347개 중 2개 실패, 437개 건너뜀. 실패는 Windows 계정 권한으로 심볼릭 링크를 만들지 못하는 기존 2개(LocalPortfolioFileStorageTest·LocalProfileImageStorageTest)다.
+
+미완료: 로컬에서 백엔드를 연결한 로그인·메신저·카카오 로그인과 nginx/local.conf의 로컬 HTTPS는 확인하지 않았다. 커밋·푸시·배포는 하지 않았다.

@@ -47,7 +47,7 @@ docker compose ps -a
 
 Exited는 컨테이너가 삭제된 것이 아니라 정지된 상태다. 위 시작 명령으로 다시 실행한다. 기존 데이터 볼륨은 유지하며 `down -v`로 초기화하지 않는다.
 
-프론트는 기본 `http://localhost:3000/devmozip`, 백엔드 헬스는 `http://localhost:8080/actuator/health`다. 설정만 바꿔 백엔드를 재생성하려면 `docker compose up -d --no-deps backend`를 실행한다. 기존 Compose는 사용하지 않는 로컬 postgres도 실행할 수 있지만, 원격 DB 연결에는 사용하지 않는다. 기존 볼륨·데이터는 삭제하지 않는다.
+프론트는 기본 `http://localhost:3000`, 백엔드 헬스는 `http://localhost:8080/actuator/health`다. 설정만 바꿔 백엔드를 재생성하려면 `docker compose up -d --no-deps backend`를 실행한다. 기존 Compose는 사용하지 않는 로컬 postgres도 실행할 수 있지만, 원격 DB 연결에는 사용하지 않는다. 기존 볼륨·데이터는 삭제하지 않는다.
 
 Windows의 기존 H2 실행은 개인 application-local.yml과 backend의 `./gradlew bootRun`(PowerShell: `.\gradlew.bat bootRun`), frontend의 `npm run dev`를 유지한다. SPRING_PROFILES_ACTIVE를 지정하지 않은 별도 터미널을 사용한다.
 

@@ -181,7 +181,7 @@ cp frontend/.env.example frontend/.env.local
 각각 별도 터미널에서 실행합니다. Gradle은 루트 `.env`를 자동으로 읽지 않으므로 백엔드 환경 변수 또는 개인 Spring 설정을 먼저 준비합니다.
 
 ```bash
-# 프론트엔드 · http://localhost:3000/devmozip
+# 프론트엔드 · http://localhost:3000
 cd frontend
 npm ci
 npm run dev

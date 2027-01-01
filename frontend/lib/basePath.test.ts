@@ -25,6 +25,16 @@ describe('사이트 하위 경로', () => {
         for (const value of ['https://cdn.test/a.png', '//cdn.test/a.png', 'data:image/png;base64,AA', 'blob:https://site.test/1', '#main', ''])
             expect(withBasePath(value)).toBe(value);
     });
+    it('로컬 개발(next dev)에서는 하위 경로를 붙이지 않는다', async () => {
+        vi.stubEnv('NODE_ENV', 'development');
+        vi.resetModules();
+        const local = await import('./basePath');
+        expect(local.BASE_PATH).toBe('');
+        expect((await import('@/next.config')).default.basePath).toBe('');
+        expect(local.withBasePath('/')).toBe('/');
+        expect(local.withBasePath('/login?next=%2F')).toBe('/login?next=%2F');
+        expect(local.withBasePath('/images/feed_1.png')).toBe('/images/feed_1.png');
+    });
     it('BFF 요청의 경로만 바꾸고 옵션은 그대로 넘긴다', async () => {
         const fetcher = vi.fn().mockResolvedValue(new Response('{}'));
         vi.stubGlobal('fetch', fetcher);
