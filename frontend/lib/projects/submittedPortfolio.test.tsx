@@ -10,7 +10,7 @@ describe('지원 포트폴리오 제출본',()=>{
  it('원본 ID 대신 제출본 전용 경로로 요청하고 편집을 허용하지 않는다',async()=>{
   const value={...portfolioDetailFixture(),canEdit:true};const fetcher=vi.fn().mockResolvedValue(Response.json(value));vi.stubGlobal('fetch',fetcher);
   const copy=await fetchSubmittedPortfolio('7','8','9');expect(copy.canEdit).toBe(false);
-  expect(fetcher.mock.calls[0][0]).toBe('/api/projects/7/applications/8/portfolios/9');
+  expect(fetcher.mock.calls[0][0]).toBe('/devmozip/api/projects/7/applications/8/portfolios/9');
   const html=renderToStaticMarkup(<PortfolioDetailResult result={{status:'ready',value:copy}} onRetry={()=>{}} backHref="/projects/7" backLabel="프로젝트로 돌아가기"/>);
   expect(html).toContain('프로젝트로 돌아가기');expect(html).not.toContain('/portfolios/11/edit');expect(html).not.toContain('삭제하기');
  });

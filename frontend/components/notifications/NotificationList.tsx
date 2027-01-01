@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import styles from './NotificationList.module.css';
 import { useEffect, type MouseEvent } from 'react';
 import Link from 'next/link';
@@ -76,7 +77,7 @@ function NotificationItem({ notification: n, pending, onToggleRead, onOpen }: {
                 )}
                 <div className={cls('notification-item-actions')}>
                     {n.actionUrl ? (
-                        <a href={n.actionUrl} onClick={open}>내용 확인 →</a>
+                        <a href={withBasePath(n.actionUrl)} onClick={open}>내용 확인 →</a>
                     ) : (
                         <span>이동할 수 없는 알림입니다.</span>
                     )}
@@ -86,7 +87,7 @@ function NotificationItem({ notification: n, pending, onToggleRead, onOpen }: {
                         </button>
                     )}
                     {review?.status === 'PENDING' && n.actionUrl && (
-                        <a className={cls('button secondary small')} href={n.actionUrl} onClick={open}>
+                        <a className={cls('button secondary small')} href={withBasePath(n.actionUrl)} onClick={open}>
                             팀원 리뷰 작성
                         </a>
                     )}

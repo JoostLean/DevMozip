@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import styles from './page.module.css';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/state/authStore';
@@ -155,7 +156,7 @@ function AccountSettingsContent() {
                                             const result = await changePasswordAction(input);
                                             if (result?.error) throw new Error(result.error);
                                             // 쿠키가 지워진 뒤 새 문서로 이동해 로그인 상태를 다시 확인한다.
-                                            window.location.replace('/login?password=changed');
+                                            window.location.replace(withBasePath('/login?password=changed'));
                                         }
                                     } catch (e) {
                                         setError(e instanceof Error ? e.message : '입력을 확인해 주세요.');

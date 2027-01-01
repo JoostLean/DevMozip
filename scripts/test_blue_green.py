@@ -8,7 +8,8 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-DOMAIN = "https://devmozip.example.test"
+ORIGIN = "https://devmozip.example.test"
+DOMAIN = ORIGIN + "/devmozip"
 
 
 class BlueGreenTest(unittest.TestCase):
@@ -68,7 +69,7 @@ print(os.environ.get('WS_STATUS', '401'), end='')
         self.assertEqual(self.run_script("status").returncode, 0)
         log = (self.root / "docker.log").read_text()
         self.assertIn("start backend-blue frontend-blue", log)
-        self.assertIn("127.0.0.1:3000/api/health", log)
+        self.assertIn("127.0.0.1:3000/devmozip/api/health", log)
         self.assertNotIn("prune", log)
 
     def test_health_failure_keeps_current_color(self):
@@ -141,7 +142,7 @@ print(os.environ.get('WS_STATUS', '401'), end='')
     def test_websocket_check_uses_the_site_origin_through_the_team_nginx(self):
         self.assertEqual(self.run_script().returncode, 0)
         request = (self.root / "curl.log").read_text()
-        self.assertIn(f"Origin: {DOMAIN}", request)
+        self.assertIn(f"Origin: {ORIGIN} ", request)
         self.assertIn("Upgrade: websocket", request)
         self.assertIn("http://127.0.0.1:3002/ws/messages", request)
 
@@ -153,6 +154,23 @@ print(os.environ.get('WS_STATUS', '401'), end='')
             self.assertIn(hint, result.stdout)
         # 실패해도 배포는 되돌리지 않는다. 세 번 배포해 green 이 활성이다.
         self.assertIn("frontend-green:3000", self.active())
+
+    def test_upload_folders_are_prepared_before_the_backend_starts(self):
+        self.assertEqual(self.run_script().returncode, 0)
+        log = self.log_lines()
+        prepare = next(i for i, line in enumerate(log) if "--user root" in line)
+        self.assertIn("mkdir -p /public/images /public/files && chown app:app /public/images /public/files", log[prepare])
+        start = log.index("compose -f compose.prod.yaml up -d --no-build backend-blue frontend-blue")
+        self.assertLess(prepare, start)
+        # 업로드 폴더는 프로젝트 폴더 밖이다. 스크립트가 프로젝트 안에 public 을 만들지 않는다
+        self.assertFalse((self.root / "public").exists())
+
+    def test_backend_and_nginx_share_the_same_upload_folder(self):
+        compose = (ROOT / "compose.prod.yaml").read_text(encoding="utf-8")
+        for mount in ["/srv/DevMozip/public:/public", "/srv/DevMozip/public/images:/usr/share/nginx/images:ro",
+                      "/srv/DevMozip/public/files:/usr/share/nginx/files:ro"]:
+            self.assertIn(f"- {mount}\n", compose)
+        self.assertNotIn("./public", compose)
 
     def test_rollback_does_not_check_websocket(self):
         self.assertEqual(self.run_script().returncode, 0)

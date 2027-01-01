@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import styles from './AppLayout.module.css';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -22,7 +23,7 @@ import { useNotifications } from '@/lib/state/notificationStore';
 import { NotificationModal } from '@/components/notifications/NotificationModal';
 import { NotificationSync } from './NotificationSync';
 
-const logo = '/devmozip-logo.svg';
+const logo = withBasePath('/devmozip-logo.svg');
 
 export function AppLayout({ children }: { children?: React.ReactNode }) {
     return <OwnProfileProvider><AppShell>{children}</AppShell></OwnProfileProvider>;

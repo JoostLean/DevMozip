@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/basePath';
 import type { ProfilePostAuthor, ProfilePostItem, ProfilePostsPage } from '@/types/profilePosts';
 import { validProfileSlug } from './profileDetail';
 const integer = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
@@ -33,7 +34,7 @@ export function parseProfilePostsPage(value: unknown): ProfilePostsPage {
 }
 
 export async function fetchProfilePosts(target: string, page: number, signal?: AbortSignal): Promise<ProfilePostsPage> {
-    const response = await fetch(`/api/profiles/${encodeURIComponent(target)}/posts?page=${page}&size=20`, { cache: 'no-store', signal });
+    const response = await apiFetch(`/api/profiles/${encodeURIComponent(target)}/posts?page=${page}&size=20`, { cache: 'no-store', signal });
     if (!response.ok) {
         const body = await response.json().catch(() => null);
         throw new Error(typeof body?.message === 'string' ? body.message : '포스팅을 불러오지 못했어요.');

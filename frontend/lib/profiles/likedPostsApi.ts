@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/basePath';
 import type { LikedPostAuthor, LikedPostItem, LikedPostsPage } from '@/types/likedPosts';
 import { validProfileSlug } from './profileDetail';
 import { ProfileSaveError } from './profileUpdate';
@@ -42,7 +43,7 @@ export function likedPostsPagination(params: URLSearchParams): { page: number; s
     return integer(page) && page <= 1000000 && integer(size) && size >= 1 && size <= 100 ? { page, size } : null;
 }
 export async function fetchLikedPosts(page: number, size: number, signal?: AbortSignal): Promise<LikedPostsPage> {
-    const response = await fetch(`/api/profiles/me/liked-posts?page=${page}&size=${size}`, { cache: 'no-store', signal });
+    const response = await apiFetch(`/api/profiles/me/liked-posts?page=${page}&size=${size}`, { cache: 'no-store', signal });
     if (!response.ok) {
         const error = await response.json().catch(() => null);
         throw new ProfileSaveError(response.status, typeof error?.message === 'string' ? error.message : '좋아요한 글을 불러오지 못했어요.');

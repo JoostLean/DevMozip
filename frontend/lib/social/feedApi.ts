@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/basePath';
 import type {
     FeedAuthor, FeedBookmarkResult, FeedCategoryCode, FeedComment, FeedLikeResult, FeedListMode, FeedListQuery,
     FeedMyRepost, FeedOriginal, FeedPage, FeedPost, FeedPostDraft, FeedReportResult, FeedSortValue,
@@ -256,7 +257,7 @@ export class FeedRequestError extends Error {
 
 async function request<T>(path: string, init: RequestInit, parse: (value: unknown) => T, fallback: string): Promise<T> {
     let response: Response;
-    try { response = await fetch(path, { cache: 'no-store', credentials: 'same-origin', ...init }); }
+    try { response = await apiFetch(path, { cache: 'no-store', credentials: 'same-origin', ...init }); }
     catch (error) {
         if (error instanceof DOMException && error.name === 'AbortError') throw error;
         throw new FeedRequestError(502, '서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');

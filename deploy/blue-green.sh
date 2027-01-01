@@ -70,10 +70,11 @@ restart_nginx_if_config_changed() {
 # 업로드 이미지 폴더(public/images)와 포트폴리오 파일 폴더(public/files)를 만들고 backend 가 쓸 수 있게 한다
 # (docs/feed-plan.md 3절 "운영 서버", docs/portfolio-files-api.md "환경별 설정").
 # 폴더가 없으면 Docker 가 root 소유로 만들고, backend 이미지는 root 가 아닌 app 사용자로 실행되어 쓸 수 없다.
-# 새 색의 backend 이미지를 root 로 한 번 실행해, 이미지 안의 app 사용자로 소유자를 바꾼다(UID 를 따로 알 필요가 없다)
+# 새 색의 backend 이미지를 root 로 한 번 실행해 두 폴더를 만들고, 이미지 안의 app 사용자로 소유자를 바꾼다(UID 를 따로 알 필요가 없다).
+# 서버의 실제 위치(/srv/DevMozip/public)는 compose.prod.yaml 에서만 정하고, 여기서는 연결된 /public 으로 다룬다
 prepare_image_storage() {
-  mkdir -p public/images public/files
-  $COMPOSE run --rm --no-deps -T --user root --entrypoint chown "backend-$1" app:app /public/images /public/files
+  $COMPOSE run --rm --no-deps -T --user root --entrypoint sh "backend-$1" \
+    -c 'mkdir -p /public/images /public/files && chown app:app /public/images /public/files'
 }
 
 env_value() {
@@ -85,6 +86,8 @@ env_value() {
 check_websocket() {
   local origin port code
   origin=${DOMAINNAME:-$(env_value DOMAINNAME)}
+  # 브라우저의 Origin 에는 하위 경로(/devmozip)가 없다
+  origin=$(printf '%s' "$origin" | sed -E 's#^(https?://[^/]+)/.*#\1#')
   port=${TEAM_PORT:-$(env_value TEAM_PORT)}
   code=$(curl -s -o /dev/null -m 10 -w '%{http_code}' \
     -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' \
@@ -100,11 +103,12 @@ check_websocket() {
 }
 
 # 새 색의 frontend 가 BFF 로 backend 까지 응답하는지 본다. 컨테이너 안에서 자기 자신을 부른다.
+# /devmozip 은 frontend/lib/basePath.ts 의 하위 경로다.
 # localhost 가 아니라 127.0.0.1 인 이유: alpine 에서 localhost 는 ::1 로 풀리고 Next.js 는 IPv4 만 듣는다
 health() {
   local color=$1 i
   for ((i = 1; i <= HEALTH_RETRIES; i++)); do
-    if $COMPOSE exec -T "frontend-$color" wget -T 5 -qO /dev/null http://127.0.0.1:3000/api/health 2>/dev/null; then
+    if $COMPOSE exec -T "frontend-$color" wget -T 5 -qO /dev/null http://127.0.0.1:3000/devmozip/api/health 2>/dev/null; then
       log "헬스체크 통과: frontend-$color → backend-$color (${i}번째 시도)"
       return 0
     fi

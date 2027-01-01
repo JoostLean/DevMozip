@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/basePath';
 import type { ProfileOptionsDetail } from '@/types/profileOptions';
 import { ProfileSaveError } from './profileUpdate';
 
@@ -18,10 +19,10 @@ async function responseBody(response: Response) {
     return parseProfileOptions(await response.json());
 }
 export async function fetchProfileOptions(slug: string, own: boolean, signal?: AbortSignal) {
-    return responseBody(await fetch(`/api/profiles/${own ? 'me' : encodeURIComponent(slug)}/options`, { cache: 'no-store', signal }));
+    return responseBody(await apiFetch(`/api/profiles/${own ? 'me' : encodeURIComponent(slug)}/options`, { cache: 'no-store', signal }));
 }
 export async function saveProfileOptions(value: ProfileOptionsDetail) {
     const body = parseProfileOptions(value);
-    return responseBody(await fetch('/api/profiles/me/options', { method: 'PUT', cache: 'no-store',
+    return responseBody(await apiFetch('/api/profiles/me/options', { method: 'PUT', cache: 'no-store',
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }));
 }

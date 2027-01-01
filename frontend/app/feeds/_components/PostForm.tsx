@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import styles from './PostForm.module.css';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useNavigation as useNavigate } from '@/lib/navigation';
@@ -102,7 +103,7 @@ export function PostForm({ post }: { post?: FeedPost }) {
                 {!imageCount && <button type="button" className={styles.emptyImage} aria-label="첫 이미지 추가" disabled={busy}
                     onClick={() => imageInput.current?.click()}><ImageIcon size={30} /><span>이미지로 이야기를 더해 보세요</span></button>}
                 {fields.keepImageUrls.map((url, index) => <div className={styles.preview} key={url}>
-                    <img src={url} alt={`첨부한 이미지 ${index + 1}`} />
+                    <img src={withBasePath(url)} alt={`첨부한 이미지 ${index + 1}`} />
                     <button type="button" className={styles.removeImage} aria-label={`첨부한 이미지 ${index + 1} 제거`} disabled={busy}
                         onClick={() => edit('keepImageUrls', fields.keepImageUrls.filter(item => item !== url))}><X size={15} /></button>
                 </div>)}

@@ -49,11 +49,11 @@ afterEach(() => {
 describe('연결 주소', () => {
     it('HTTPS는 같은 주소의 wss, HTTP는 포트가 있으면 그 포트, 없으면 같은 주소다', () => {
         expect(messengerSocketUrl({ protocol: 'https:', host: 'devmozip.example.com', hostname: 'devmozip.example.com' }, '8080'))
-            .toBe('wss://devmozip.example.com/ws/messages');
+            .toBe('wss://devmozip.example.com/devmozip/ws/messages');
         expect(messengerSocketUrl({ protocol: 'http:', host: 'localhost:3000', hostname: 'localhost' }, '8080')).toBe('ws://localhost:8080/ws/messages');
-        expect(messengerSocketUrl({ protocol: 'http:', host: 'localhost:3000', hostname: 'localhost' }, undefined)).toBe('ws://localhost:3000/ws/messages');
+        expect(messengerSocketUrl({ protocol: 'http:', host: 'localhost:3000', hostname: 'localhost' }, undefined)).toBe('ws://localhost:3000/devmozip/ws/messages');
         for (const port of ['', ' ', '0', '65536', 'abc', '80/evil', '8080:']) {
-            expect(messengerSocketUrl({ protocol: 'http:', host: 'localhost:3000', hostname: 'localhost' }, port)).toBe('ws://localhost:3000/ws/messages');
+            expect(messengerSocketUrl({ protocol: 'http:', host: 'localhost:3000', hostname: 'localhost' }, port)).toBe('ws://localhost:3000/devmozip/ws/messages');
         }
         expect(messengerSocketUrl({ protocol: 'file:', host: '', hostname: '' }, '8080')).toBeNull();
     });
@@ -257,7 +257,7 @@ describe('세션 확인', () => {
         expect(await checkMessengerSession()).toBe('unknown');
         fetchMock.mockRejectedValueOnce(new Error('offline'));
         expect(await checkMessengerSession()).toBe('unknown');
-        expect(fetchMock).toHaveBeenCalledWith('/api/auth/session', { cache: 'no-store' });
+        expect(fetchMock).toHaveBeenCalledWith('/devmozip/api/auth/session', { cache: 'no-store' });
     });
 });
 

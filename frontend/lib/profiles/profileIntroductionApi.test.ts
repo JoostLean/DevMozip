@@ -12,9 +12,9 @@ describe('상세 자기소개 통신', () => {
         vi.stubGlobal('fetch', fetch);
         const signal = new AbortController().signal;
         await fetchIntroduction('public-tag', false, signal);
-        expect(fetch).toHaveBeenCalledWith('/api/profiles/public-tag/introduction', { cache: 'no-store', signal });
+        expect(fetch).toHaveBeenCalledWith('/devmozip/api/profiles/public-tag/introduction', { cache: 'no-store', signal });
         await fetchIntroduction('public-tag', true, signal);
-        expect(fetch).toHaveBeenLastCalledWith('/api/profiles/me/introduction', { cache: 'no-store', signal });
+        expect(fetch).toHaveBeenLastCalledWith('/devmozip/api/profiles/me/introduction', { cache: 'no-store', signal });
     });
     it('빈 문자열 삭제를 PUT으로 전달한다', async () => {
         const fetch = vi.fn().mockResolvedValue(Response.json({ introduction: null, format: 'text' }));

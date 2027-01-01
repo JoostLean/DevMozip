@@ -14,9 +14,9 @@ describe('프로필 기술 스택·관심 분야', () => {
         vi.stubGlobal('fetch', fetch);
         const signal = new AbortController().signal;
         await fetchProfileOptions('public-user', false, signal);
-        expect(fetch).toHaveBeenCalledWith('/api/profiles/public-user/options', { cache: 'no-store', signal });
+        expect(fetch).toHaveBeenCalledWith('/devmozip/api/profiles/public-user/options', { cache: 'no-store', signal });
         await fetchProfileOptions('public-user', true, signal);
-        expect(fetch).toHaveBeenLastCalledWith('/api/profiles/me/options', { cache: 'no-store', signal });
+        expect(fetch).toHaveBeenLastCalledWith('/devmozip/api/profiles/me/options', { cache: 'no-store', signal });
     });
     it('빈 목록 저장을 유지하고 사용자 정보는 제외한다', async () => {
         const fetch = vi.fn().mockResolvedValue(Response.json({ skills: [], interests: [] }));

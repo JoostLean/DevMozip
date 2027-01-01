@@ -22,7 +22,7 @@ docker compose ps
 docker compose logs backend frontend
 ```
 
-http://localhost:3000에서 확인한다. Dockerfile의 첫 빌드에는 의존성 다운로드 시간이 걸린다. 서버 인증 모드에서 로그인 후 개발자 도구 Application → Cookies의 devmozip_access, devmozip_refresh 두 쿠키가 HttpOnly인지, Network에 브라우저가 backend:8080 또는 localhost:8080을 직접 부르는 요청이 없는지 확인한다. `curl -f http://localhost:3000/api/health`도 확인한다. Adminer가 필요하면 `docker compose --profile tools up -d` 후 http://localhost:8082를 연다.
+http://localhost:3000 에서 확인한다. Dockerfile의 첫 빌드에는 의존성 다운로드 시간이 걸린다. 서버 인증 모드에서 로그인 후 개발자 도구 Application → Cookies의 devmozip_access, devmozip_refresh 두 쿠키가 HttpOnly인지, Network에 브라우저가 backend:8080 또는 localhost:8080을 직접 부르는 요청이 없는지 확인한다. `curl -f http://localhost:3000/api/health`도 확인한다. Adminer가 필요하면 `docker compose --profile tools up -d` 후 http://localhost:8082를 연다.
 
 프론트만 Mock 시연하려면 frontend에서 `npm ci && npm run dev`를 실행한다. 이 경우 .env 없이도 되며 기본 포트는 3000이다. frontend/.env.example을 frontend/.env.local로 복사하면 서버 인증 모드를 선택할 수 있다. BACKEND_URL은 서버 전용이며 기본 http://localhost:8080이다. 루트 .env는 Compose가 읽고 frontend/.env.local은 Next가 읽는다. 호스트 직접 백엔드 실행은 루트 .env 변수들을 실행 환경에 전달해야 한다.
 
@@ -85,7 +85,7 @@ PAYMENT_ENCRYPTION_KEY: ${PAYMENT_ENCRYPTION_KEY:-}
 - Windows: `choco install mkcert`, macOS: `brew install mkcert`, Ubuntu: `sudo apt install mkcert`.
 - `mkcert -install`을 한 번 실행한다. WSL에서는 브라우저가 Windows 인증서 저장소를 사용하므로 Windows 쪽에 설치하고 Windows 터미널에서 -install한다.
 - 저장소에 certs 디렉터리를 만들고 그 안에서 `mkcert -cert-file localhost.pem -key-file localhost-key.pem localhost 127.0.0.1 ::1`로 발급한다. Windows에서 발급했다면 두 파일을 저장소 certs/로 복사한다.
-- `docker compose --profile https up -d` 후 https://localhost를 연다. certs/는 커밋하지 않는다.
+- `docker compose --profile https up -d` 후 https://localhost 를 연다. certs/는 커밋하지 않는다.
 
 호스트에서 `./gradlew test` 등을 직접 실행하기 전 `docker compose stop backend`를 실행한다. 컨테이너 bootRun과 호스트 Gradle이 backend/build를 동시에 쓰면 충돌할 수 있다.
 
@@ -141,7 +141,7 @@ fi
 chmod 600 ~/DevMozip/.env
 ```
 
-경로는 워크플로의 `cd ~/DevMozip`과 정확히 같아야 한다. 비공개 저장소라면 호스트의 git 읽기 인증도 별도로 준비한다.
+위 명령은 이전 서버의 기록이다. 2027-01-01부터 프로젝트 폴더는 새 서버의 `/opt/DevMozip`이며, 워크플로(.github/workflows/deploy.yml)의 `cd /opt/DevMozip`과 정확히 같아야 한다. 비공개 저장소라면 호스트의 git 읽기 인증도 별도로 준비한다.
 
 .env의 IMAGE_PREFIX는 **ghcr.io/likelion-backendschool-9th/devmozip**(소문자), IMAGE_TAG는 latest로 설정한다. 자동 배포는 검증된 커밋 sha 태그로 덮어쓴다. COMPOSE_PROJECT_NAME은 팀별 고유 값, TEAM_PORT는 할당된 3002이다. DB_NAME, DB_USER, DB_PASSWORD, JWT_SECRET, AUTH_USER_USERNAME, AUTH_USER_PASSWORD, AUTH_ADMIN_USERNAME, AUTH_ADMIN_PASSWORD를 채운다. DB 이름/사용자 기본 예시는 devmozip이다. 비밀번호·JWT_SECRET은 팀마다 새로 만든다. JWT_SECRET이 같으면 다른 팀 토큰의 서명을 신뢰할 수 있어 위험하다. 운영에서는 AUTH_MODE=server가 고정된다. 카카오 로그인을 쓰려면 KAKAO_REST_API, KAKAO_CLIENT_SECRET, KAKAO_REDIRECT_URI, DOMAINNAME도 채우고 운영 Redirect URI를 카카오 콘솔에 등록한다. 값이 없으면 카카오 기능만 꺼진다. 비밀번호 재설정 메일을 쓰려면 MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM과 DOMAINNAME을 채운다. DOMAINNAME은 메일 링크의 주소가 되므로 운영 주소여야 한다. 값이 없으면 재설정 요청만 503이다. 프리미엄 결제를 쓰려면 PORTONE_STORE_ID, PORTONE_API_SECRET, TOSS_CHANNEL_KEY, KAKAOPAY_CHANNEL_KEY, PAYMENT_ENCRYPTION_KEY를 채운다. PAYMENT_ENCRYPTION_KEY는 서버에서 따로 만든다. 값이 없으면 결제만 503이다.
 
@@ -177,7 +177,7 @@ rollback은 정지된 이전 컨테이너를 그대로 다시 켠다. 특정 커
 |---|---|
 | build-push denied: permission_denied | Workflow permissions와 조직 패키지 정책 |
 | deploy Permission denied (publickey) | authorized_keys 등록, DEPLOY_SSH_KEY 전체 내용·마지막 줄바꿈 |
-| cd: ~/DevMozip: No such file | 호스트에 정확한 경로로 clone |
+| cd: /opt/DevMozip: No such file | 호스트에 정확한 경로로 clone |
 | compose pull denied/unauthorized | 패키지 공개 또는 호스트 GHCR 로그인 |
 | manifest unknown | IMAGE_PREFIX 소문자·오타, 실제 이미지 태그 존재 여부 |
 | 로그인 후 세션이 사라짐 | 운영 이미지는 Secure 쿠키이므로 호스트 HTTPS 도메인으로 접속 |
@@ -197,6 +197,8 @@ rollback은 정지된 이전 컨테이너를 그대로 다시 켠다. 특정 커
 검증 서비스는 127.0.0.1:3002에만 바인딩한다. 공개 도메인은 아직 연결하지 않았다. 기존 linker 도메인을 DevMozip으로 바꾸지 않는다. 상세 결과는 [서버 검증 기록](server-validation.md)을 참고한다.
 
 ## 도메인 확정 후 남은 설정
+
+> 이전 도메인(devmozip.newlecture.com)의 기록이다. 2027-01-01부터 deploy/setup-host.sh는 joostlean.is-a.dev/devmozip 연결용이다. 사용법은 [배포 운영](deployment-operations.md)의 "새 주소 이전 준비"를 본다.
 
 공개 주소는 https://devmozip.newlecture.com이며 DNS는 cloud.newlecture.com의 서버 주소로 해석됨을 확인했다. 현재 호스트는 sudo 비밀번호 인증을 요구한다. 서버에서 다음 한 번을 실행하면 DevMozip 가상 호스트와 TLS를 설정한다. 기존 다른 조 가상 호스트는 수정하지 않는다.
 

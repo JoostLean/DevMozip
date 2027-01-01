@@ -1,8 +1,9 @@
+import { apiFetch } from '@/lib/basePath';
 import type { PortfolioDetail, PortfolioSummary } from '@/types/portfolioApi';
 import { parsePortfolioDetail, PortfolioRequestError } from './portfolioApi';
 export async function changePortfolioVisibility(detail: PortfolioDetail, visibility: PortfolioSummary['visibility']): Promise<PortfolioDetail> {
     if (!detail.canEdit || !['PUBLIC','PRIVATE'].includes(visibility)) throw new Error('본인 포트폴리오의 공개 범위를 확인해 주세요.');
-    const response = await fetch(`/api/portfolios/${detail.portfolio.id}/visibility`, {
+    const response = await apiFetch(`/api/portfolios/${detail.portfolio.id}/visibility`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
         body: JSON.stringify({ visibility, expectedUpdatedAt: detail.portfolio.updatedAt }),
     });

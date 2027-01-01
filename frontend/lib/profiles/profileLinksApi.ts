@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/basePath';
 import type { ProfileLinksDetail } from '@/types/profileLinks';
 import { ProfileSaveError } from './profileUpdate';
 
@@ -30,9 +31,9 @@ async function responseBody(response: Response) {
     return parseProfileLinks(await response.json());
 }
 export async function fetchProfileLinks(slug: string, own: boolean, signal?: AbortSignal) {
-    return responseBody(await fetch(`/api/profiles/${own ? 'me' : encodeURIComponent(slug)}/links`, { cache: 'no-store', signal }));
+    return responseBody(await apiFetch(`/api/profiles/${own ? 'me' : encodeURIComponent(slug)}/links`, { cache: 'no-store', signal }));
 }
 export async function saveProfileLinks(value: ProfileLinksDetail) {
-    return responseBody(await fetch('/api/profiles/me/links', { method: 'PUT', cache: 'no-store',
+    return responseBody(await apiFetch('/api/profiles/me/links', { method: 'PUT', cache: 'no-store',
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(parseProfileLinks(value)) }));
 }

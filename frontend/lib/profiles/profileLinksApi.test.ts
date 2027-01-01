@@ -23,9 +23,9 @@ describe('프로필 외부 링크', () => {
         const fetch = vi.fn().mockImplementation(async () => Response.json(empty)); vi.stubGlobal('fetch', fetch);
         const signal = new AbortController().signal;
         await fetchProfileLinks('public-user', false, signal);
-        expect(fetch).toHaveBeenCalledWith('/api/profiles/public-user/links', { cache: 'no-store', signal });
+        expect(fetch).toHaveBeenCalledWith('/devmozip/api/profiles/public-user/links', { cache: 'no-store', signal });
         await fetchProfileLinks('public-user', true, signal);
-        expect(fetch).toHaveBeenLastCalledWith('/api/profiles/me/links', { cache: 'no-store', signal });
+        expect(fetch).toHaveBeenLastCalledWith('/devmozip/api/profiles/me/links', { cache: 'no-store', signal });
         await saveProfileLinks(empty);
         expect(JSON.parse(fetch.mock.calls[2][1].body)).toEqual(empty);
     });

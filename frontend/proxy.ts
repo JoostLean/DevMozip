@@ -4,6 +4,14 @@ import { decodeToken, isExpired } from '@/lib/auth/token';
 import { refreshAccessToken } from '@/lib/auth/refresh';
 import { hasPrefix, isProtectedPath } from '@/lib/auth/paths';
 
+// nextUrl을 복제해야 사이트 하위 경로(basePath)가 유지된다. nextUrl.pathname에는 하위 경로가 없다.
+function pageUrl(request: NextRequest, pathname: string) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname;
+    url.search = '';
+    return url;
+}
+
 export async function proxy(request: NextRequest) {
     // 헬스체크에는 쿠키와 Redis 재발급 요청이 끼어들지 않는다.
     if (request.nextUrl.pathname === '/api/health') return NextResponse.next();
@@ -28,11 +36,11 @@ export async function proxy(request: NextRequest) {
     const pathname = request.nextUrl.pathname;
     let response: NextResponse;
     if (isProtectedPath(pathname) && !loggedIn) {
-        const target = new URL('/login', request.url);
+        const target = pageUrl(request, '/login');
         target.searchParams.set('next', pathname + request.nextUrl.search);
         response = NextResponse.redirect(target);
     } else if (hasPrefix(pathname, '/admin') && payload?.role !== 'ADMIN') {
-        response = NextResponse.redirect(new URL('/', request.url));
+        response = NextResponse.redirect(pageUrl(request, '/'));
     } else {
         const headers = new Headers(request.headers);
         headers.set('cookie', request.cookies.toString());

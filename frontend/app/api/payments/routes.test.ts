@@ -62,21 +62,21 @@ describe('/api/payments/callback (모바일 결과 주소)', () => {
     it('빌링키로 승인하고 구독 관리로 이동한다', async () => {
         doubles.fetch.mockResolvedValue(json(200, { status: 'ACTIVE' }));
         expect(locationOf(await callback(new Request(`${ORIGIN}/api/payments/callback?orderId=order-1&billingKey=billing-key-1`))))
-            .toBe('/subscription/manage?payment=success');
+            .toBe('/devmozip/subscription/manage?payment=success');
         expect(doubles.set).toHaveBeenCalledWith(ACCESS_COOKIE, premiumAccess, expect.anything());
     });
     it('결제창 취소·실패는 승인하지 않고 결제 페이지로 돌아간다', async () => {
         expect(locationOf(await callback(new Request(`${ORIGIN}/api/payments/callback?orderId=order-1&code=FAILURE_TYPE_PG&pgCode=PAY_PROCESS_CANCELED`))))
-            .toBe('/subscription/checkout?payment=cancelled');
+            .toBe('/devmozip/subscription/checkout?payment=cancelled');
         expect(locationOf(await callback(new Request(`${ORIGIN}/api/payments/callback?orderId=order-1&code=FAILURE_TYPE_PG&message=${encodeURIComponent('한도 초과')}`))))
-            .toBe('/subscription/checkout?payment=failed');
-        expect(locationOf(await callback(new Request(`${ORIGIN}/api/payments/callback?orderId=order-1`)))).toBe('/subscription/checkout?payment=failed');
+            .toBe('/devmozip/subscription/checkout?payment=failed');
+        expect(locationOf(await callback(new Request(`${ORIGIN}/api/payments/callback?orderId=order-1`)))).toBe('/devmozip/subscription/checkout?payment=failed');
         expect(doubles.fetch).not.toHaveBeenCalled();
     });
     it('승인이 거절되면 결과 코드만 싣고 이동한다', async () => {
         doubles.fetch.mockResolvedValue(json(404, { message: '<b>주입</b>' }));
         expect(locationOf(await callback(new Request(`${ORIGIN}/api/payments/callback?orderId=order-1&billingKey=billing-key-1`))))
-            .toBe('/subscription/checkout?payment=expired');
+            .toBe('/devmozip/subscription/checkout?payment=expired');
     });
     it('결과 주소는 보호 경로가 아니며 로그인 확인은 백엔드가 한다', () => {
         expect(isProtectedPath('/api/payments/callback')).toBe(false);

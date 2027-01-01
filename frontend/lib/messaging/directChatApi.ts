@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/basePath';
 import { validProfileSlug } from '@/lib/profiles/profileDetail';
 import type { DirectChatDetail, DirectChatList, DirectChatMessage, DirectChatPeer, DirectChatSummary } from '@/types/messaging';
 
@@ -88,7 +89,7 @@ export class DirectChatRequestError extends Error {
 }
 
 async function request(path: string, init: RequestInit = {}) {
-    const response = await fetch(path, { ...init, cache: 'no-store' });
+    const response = await apiFetch(path, { ...init, cache: 'no-store' });
     if (!response.ok) {
         const body = await response.json().catch(() => null);
         throw new DirectChatRequestError(response.status, typeof body?.message === 'string' ? body.message : '메시지 요청을 완료하지 못했어요.');

@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/basePath';
 export interface PortfolioFile { id: string; url: string; name: string; contentType: string; size: number }
 export const IMAGE_MAX = 256 * 1024;
 export const PDF_MAX = 10 * 1024 * 1024;
@@ -18,7 +19,7 @@ export async function uploadPortfolioFile(file: File, kind: 'image' | 'pdf' = 'i
     if (!types.includes(file.type)) throw new Error(kind === 'image' ? 'PNG·JPEG·WebP 이미지를 선택해 주세요.' : 'PDF 파일을 선택해 주세요.');
     if (!file.size || file.size > (kind === 'image' ? IMAGE_MAX : PDF_MAX)) throw new Error(kind === 'image' ? '이미지는 256KB 이하여야 합니다.' : 'PDF는 10MB 이하여야 합니다.');
     const form = new FormData(); form.set('file', file);
-    const response = await fetch('/api/files', { method: 'POST', body: form, cache: 'no-store', signal });
+    const response = await apiFetch('/api/files', { method: 'POST', body: form, cache: 'no-store', signal });
     if (!response.ok) {
         const value = await response.json().catch(() => null);
         throw new Error(typeof value?.message === 'string' ? value.message : '파일 업로드에 실패했어요. 입력은 유지됩니다.');

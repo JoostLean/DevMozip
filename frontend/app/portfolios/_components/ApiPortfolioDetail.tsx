@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -36,7 +37,7 @@ export function PortfolioDetailResult({ result, onRetry, onChanged, notice, back
                 {profilePath ? <Link className={styles.author} href={profilePath}>{authorLabel}<ArrowUpRight size={18} /></Link> : <div className={styles.author}>{authorLabel}</div>}
             </div><div className={styles.heroVisual}><div className={styles.visualLabel}><span>SELECTED WORK</span></div>
                 <div className={styles.window}><div className={styles.windowBar}><i /><i /><i /><span>PROJECT PREVIEW</span></div>
-                    <Image unoptimized width={960} height={600} className={styles.cover} src={item.thumbnailUrl || '/portfolio-cover.svg'} alt={`${item.title || '포트폴리오'} 대표 이미지`} /></div>
+                    <Image unoptimized width={960} height={600} className={styles.cover} src={withBasePath(item.thumbnailUrl || '/portfolio-cover.svg')} alt={`${item.title || '포트폴리오'} 대표 이미지`} /></div>
                 <div className={styles.visualFoot}><span>설계에서 구현까지, 프로젝트의 기록</span><ArrowUpRight size={20} /></div>
             </div></header>
             <dl className={styles.facts} aria-label="포트폴리오 개요">
@@ -48,7 +49,7 @@ export function PortfolioDetailResult({ result, onRetry, onChanged, notice, back
             <nav className={styles.caseNav} aria-label="포트폴리오 상세 목차">{result.value.document ? result.value.document.blocks.map(b => <a key={b.id} href={`#case-${b.id}`}>{b.title}</a>) : <a href="#portfolio-description">프로젝트 설명</a>}{!!attachments.length && <a href="#portfolio-attachments">첨부파일</a>}</nav>
             <div className={styles.content}>
                 {result.value.document ? <PortfolioContent item={portfolioInputFromDetail(result.value)} /> : <section className={content.section} id="portfolio-description"><header><span className={content.number}>01</span><h2>프로젝트 설명</h2></header><div className={content.body}><p className={content.plain}>{description || '등록된 설명이 없습니다.'}</p></div></section>}
-                {!!attachments.length && <section className={content.section} id="portfolio-attachments"><header><span className={content.number}>02</span><h2>첨부파일</h2></header><div className={`${content.body} ${content.links}`}>{attachments.map((file, index) => <a key={`${file.url}:${index}`} href={file.url} target="_blank" rel="noopener noreferrer">{file.name || `첨부파일 ${index + 1}`} ↗</a>)}</div></section>}
+                {!!attachments.length && <section className={content.section} id="portfolio-attachments"><header><span className={content.number}>02</span><h2>첨부파일</h2></header><div className={`${content.body} ${content.links}`}>{attachments.map((file, index) => <a key={`${file.url}:${index}`} href={withBasePath(file.url)} target="_blank" rel="noopener noreferrer">{file.name || `첨부파일 ${index + 1}`} ↗</a>)}</div></section>}
                 <footer className={styles.caseFooter}><span>PROJECT / {item.title || '제목 미입력'}</span><Link href={listPath}>{backHref ? backLabel : "다른 포트폴리오 보기"}<ArrowUpRight size={17} /></Link></footer>
             </div>
         </article>

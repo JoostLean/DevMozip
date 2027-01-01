@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/basePath';
 import type { ProfileDetail, OwnProfileDetail } from '@/types/profileDetail';
 
 export const validProfileSlug = (slug: string) => /^[A-Za-z0-9_-]{1,100}$/.test(slug);
@@ -61,7 +62,7 @@ export class ProfileRequestError extends Error {
 }
 
 export async function fetchProfileDetail(slug: string, signal: AbortSignal): Promise<ProfileDetail> {
-    const response = await fetch(`/api/profiles/${encodeURIComponent(slug)}`, { cache: 'no-store', signal });
+    const response = await apiFetch(`/api/profiles/${encodeURIComponent(slug)}`, { cache: 'no-store', signal });
     if (!response.ok) throw new ProfileRequestError(response.status);
     const profile = parseProfileDetail(await response.json());
     if (profile.tag !== slug) throw new Error('프로필 태그 불일치');

@@ -77,7 +77,7 @@ it.each(['home', 'login'])('%s 첫 입력은 이력 로딩 후 한 번 분석하
     expect(analyze).toHaveBeenCalledTimes(1);
     expect(home().conversation!.messages.map(m => m.role)).toEqual(['user', 'assistant']);
     expect(home().conversation!.requirements).toMatchObject({ interests: ['커뮤니티'], stacks: ['React'] });
-    expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/api/ai/conversations', '/api/ai/conversations/sync', '/api/ai/conversations/81/messages']);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/devmozip/api/ai/conversations', '/devmozip/api/ai/conversations/sync', '/devmozip/api/ai/conversations/81/messages']);
     expect(JSON.parse(fetch.mock.calls[2][1]!.body as string)).toEqual({ content: prompt, clientKey: message.id, analyze: true });
 });
 

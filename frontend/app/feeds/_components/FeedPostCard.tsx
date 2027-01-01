@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import styles from '@/components/posts/PostCard.module.css';
 import ownerStyles from '@/components/posts/PostOwnerActions.module.css';
 import local from './FeedPostCard.module.css';
@@ -88,7 +89,7 @@ export function FeedPostCard({ post, full = false, onChange, onRemoved }: {
             {full ? <h1>{post.title}</h1> : <Link href={`/feeds/${post.id}`}><h2>{post.title}</h2></Link>}
             <p className={scope(`preserve-text sns-post-body ${full ? '' : 'post-excerpt'}`)}>{post.content}</p>
             {post.imageUrls.length > 0 && <div className={scope('sns-images')}>
-                {post.imageUrls.map((url, index) => <div key={url}><img src={url} alt={`${post.title ?? '게시글'} 이미지 ${index + 1}`} loading="lazy" /></div>)}
+                {post.imageUrls.map((url, index) => <div key={url}><img src={withBasePath(url)} alt={`${post.title ?? '게시글'} 이미지 ${index + 1}`} loading="lazy" /></div>)}
             </div>}
             <div className={scope('tags')}>{post.techStacks.map(tag => <span key={tag}>#{tag}</span>)}</div>
             {post.interests.length > 0 && <div className={styles.interests} aria-label="관심 분야">

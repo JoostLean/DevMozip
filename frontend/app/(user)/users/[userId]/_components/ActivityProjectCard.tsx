@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import { useState } from 'react';
 import Link from 'next/link';
 import { Card } from '@/components/common/Card';
@@ -12,7 +13,7 @@ export function ActivityProjectCard({ title, href, status, start, end, completed
     const [failedImage, setFailedImage] = useState('');
     const showImage = !!imageUrl && failedImage !== imageUrl;
     return <Card className={`${styles.scope} activity-card`}>
-        <span className={`${styles.scope} ${styles.thumbnail} activity-mark ${color}`} aria-hidden="true">{showImage ? <img src={imageUrl || undefined} alt="" onError={() => setFailedImage(imageUrl || '')} /> : mark}</span>
+        <span className={`${styles.scope} ${styles.thumbnail} activity-mark ${color}`} aria-hidden="true">{showImage ? <img src={imageUrl ? withBasePath(imageUrl) : undefined} alt="" onError={() => setFailedImage(imageUrl || '')} /> : mark}</span>
         <div><span className={`${styles.scope} activity-status ${status === '프로젝트 종료' ? 'ended' : ''}`}>{status}</span>
             <h3><Link href={href} className={styles.projectTitle}>{title}</Link></h3>
             <p>계획 {start} — {end}{completedAt ? ` · 종료 ${new Date(completedAt).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })}` : ''}{role ? ` · ${role}` : ''}</p>

@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/basePath';
 import { requestBillingKey } from './portone';
 import { failureCodeForStatus } from './subscriptionView';
 import type { CheckoutResult, CheckoutStart, MySubscription, PaymentHistoryPage, PaymentMethodSummary, PaymentProvider, SubscriptionPlan } from '@/types/subscription';
@@ -16,8 +17,8 @@ async function readJson<T>(response: Response): Promise<T> {
     return response.json() as Promise<T>;
 }
 
-const get = (path: string) => fetch(path, { cache: 'no-store' });
-const post = (path: string, body?: unknown) => fetch(path, {
+const get = (path: string) => apiFetch(path, { cache: 'no-store' });
+const post = (path: string, body?: unknown) => apiFetch(path, {
     method: 'POST', cache: 'no-store',
     headers: { 'Content-Type': 'application/json' },
     body: body === undefined ? '{}' : JSON.stringify(body),

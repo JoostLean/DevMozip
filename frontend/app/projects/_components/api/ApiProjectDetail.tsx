@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import {useEffect,useRef,useState} from 'react';
 import {useParams,useRouter} from 'next/navigation';
 import Link from 'next/link';
@@ -64,7 +65,7 @@ export function ApiProjectDetail({manage=false}:{manage?:boolean}){
   {note&&<p className={styles.notice} role="status">{note}</p>}{error&&<ApiError error={error}/>}
   <div className={cls('project-detail-layout',own?styles.manageLayout:'')}>
    <div className={cls('project-detail-main')}>
-    <Card className={cls('profile-section')}>{p.imageUrl&&!p.imageUrl.includes('/portfolio-cover.svg')&&<img className={styles.detailImage} src={p.imageUrl} alt={p.title+' 대표 이미지'} onError={e=>{e.currentTarget.style.display='none';}}/>}<h2>프로젝트 소개</h2><p className={cls('preserve-text')}>{p.description}</p>{p.goal&&<><h2 className="sub-heading">함께 이루고 싶은 목표</h2><p className={cls('preserve-text')}>{p.goal}</p></>}</Card>
+    <Card className={cls('profile-section')}>{p.imageUrl&&!p.imageUrl.includes('/portfolio-cover.svg')&&<img className={styles.detailImage} src={withBasePath(p.imageUrl)} alt={p.title+' 대표 이미지'} onError={e=>{e.currentTarget.style.display='none';}}/>}<h2>프로젝트 소개</h2><p className={cls('preserve-text')}>{p.description}</p>{p.goal&&<><h2 className="sub-heading">함께 이루고 싶은 목표</h2><p className={cls('preserve-text')}>{p.goal}</p></>}</Card>
     <Card className={cls('profile-section')}><h2>기술 스택</h2><div className="profile-tags">{p.techStacks.map(s=><span key={s}>{s}</span>)}</div><h2 className="sub-heading">모집 직군과 인원</h2><div className={cls('role-requirements')}>
      <div className={cls('role-row role-table-heading')}><span>모집 직군</span><span>모집 인원</span><span>최소 경력</span></div>
      {p.recruitmentSlots.map(s=><div className={cls('role-row')} key={s.roleCode}><strong>{projectRoleLabel(s.roleCode)}</strong><span>{s.capacity}명</span><span>{s.minimumYears?`${s.minimumYears}년 이상`:'경력 무관'}</span></div>)}

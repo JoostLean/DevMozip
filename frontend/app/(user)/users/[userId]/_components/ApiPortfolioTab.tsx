@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -24,7 +25,7 @@ export function PortfolioListResult({ result, onRetry, onPage, own = false, onDe
             {totalElements > 0 && <Button variant="secondary" onClick={() => onPage(0)}>첫 페이지 보기</Button>}</div>}
         <div className={styles.grid}>{items.map(item => <Card key={item.id} className={styles.summaryCard}>
             <Link className={styles.openCard} href={`/portfolios/${item.id}`} aria-label={`${item.title || '제목 미입력'} 상세 보기`}>
-                <Image unoptimized width={960} height={540} className={styles.cover} src={item.thumbnailUrl || '/portfolio-cover.svg'} alt={`${item.title || '포트폴리오'} 대표 이미지`} />
+                <Image unoptimized width={960} height={540} className={styles.cover} src={withBasePath(item.thumbnailUrl || '/portfolio-cover.svg')} alt={`${item.title || '포트폴리오'} 대표 이미지`} />
                 <div className={styles.summary}><span className={styles.field}>{item.topic || '분야 미등록'}</span>
                     <h3>{item.title || '제목 미입력'}</h3><p>{item.summary || '한 줄 소개 미입력'}</p>
                     <div className="profile-tags">{item.techStack.map(stack => <span key={stack}>{stack}</span>)}</div>

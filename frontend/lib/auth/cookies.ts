@@ -1,3 +1,4 @@
+import { BASE_PATH } from '@/lib/basePath';
 export const ACCESS_COOKIE = 'devmozip_access';
 export const REFRESH_COOKIE = 'devmozip_refresh';
 export const ACCESS_MAX_AGE = 30 * 60;
@@ -13,5 +14,7 @@ export const cookieOptions = {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax' as const,
-    path: '/',
+    // 운영은 같은 도메인의 다른 사이트(joostlean.is-a.dev/)에 쿠키를 보내지 않는다.
+    // 개발은 브라우저가 백엔드 8080의 /ws/messages로 바로 연결하므로 하위 경로로 제한하지 않는다.
+    path: process.env.NODE_ENV === 'production' ? BASE_PATH : '/',
 };

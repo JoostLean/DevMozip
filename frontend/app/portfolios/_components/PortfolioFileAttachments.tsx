@@ -1,4 +1,5 @@
 'use client';
+import { withBasePath } from '@/lib/basePath';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/common/Button';
 import { uploadPortfolioFile } from '@/lib/portfolios/portfolioFiles';
@@ -27,7 +28,7 @@ export function PortfolioFileAttachments({ files, onChange, onBusy }: {
         <Button variant="secondary" disabled={busy || files.length >= 10} onClick={() => input.current?.click()}>{busy ? '업로드 중…' : 'PDF 첨부'}</Button>
         {error && <p role="alert">{error}</p>}
         <ul>{files.map((file, index) => <li key={`${file.url}:${index}`}>
-            <a href={file.url} target="_blank" rel="noopener noreferrer">{file.name || `첨부파일 ${index + 1}`}</a>{' '}
+            <a href={withBasePath(file.url)} target="_blank" rel="noopener noreferrer">{file.name || `첨부파일 ${index + 1}`}</a>{' '}
             <Button variant="secondary" disabled={busy} aria-label={`첨부파일 ${index + 1} 연결 해제`} onClick={() => onChange(files.filter((_, i) => i !== index))}>연결 해제</Button>
         </li>)}</ul>
         <p className="auth-hint">연결을 해제해도 서버 파일은 삭제하지 않습니다. 프로젝트 제출 자료 보존을 위해 파일 삭제는 별도 정책으로 처리합니다.</p>

@@ -8,7 +8,7 @@ describe('포트폴리오 서버 파일 업로드', () => {
         const fetch = vi.fn().mockResolvedValue(Response.json(value(), { status: 201 })); vi.stubGlobal('fetch', fetch);
         const file = new File(['png'], 'image.png', { type: 'image/png' });
         expect(await uploadPortfolioFile(file)).toEqual(value());
-        const [path, init] = fetch.mock.calls[0]; expect(path).toBe('/api/files');
+        const [path, init] = fetch.mock.calls[0]; expect(path).toBe('/devmozip/api/files');
         expect(init.body.get('file')).toBe(file); expect(init.headers).toBeUndefined();
     });
     it.each([

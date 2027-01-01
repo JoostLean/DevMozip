@@ -2,6 +2,26 @@
 
 2026-11-03 정식 배포를 완료했다. 공개 주소는 **https://devmozip.newlecture.com**이다. 아래 내용은 최초 검증 단계의 미완료 기록보다 최신 상태다.
 
+## 새 주소 이전 준비 (2027-01-01, 아직 배포 전)
+
+사용자 요청으로 서비스 주소를 **https://joostlean.is-a.dev/devmozip** 으로 옮긴다. 코드는 `/devmozip` 하위 경로 기준으로 바뀌었다. 아래 "현재 구성"부터는 이전 서버 기록이며, 새 서버 배포를 마치면 갱신한다.
+
+- 하위 경로는 [frontend/lib/basePath.ts](../frontend/lib/basePath.ts)의 `BASE_PATH` 한 곳에서 정하고 빌드할 때 고정된다. 배포본(next build)에만 적용되며 로컬 개발(next dev)은 하위 경로 없이 http://localhost:3000 으로 실행한다. 바꾸면 deploy/blue-green.sh의 헬스체크 경로, 호스트 nginx, `.env`의 DOMAINNAME도 함께 바꾼다.
+- 프로젝트 폴더: 새 서버의 `/opt/DevMozip`(main 브랜치). 자동 배포가 이 경로로 들어가므로 바꾸면 .github/workflows/deploy.yml의 `cd` 경로도 함께 바꾼다. 아래 "현재 구성"부터 나오는 `~/DevMozip`은 이전 서버의 경로다.
+- 서버 `.env`: `DOMAINNAME=https://joostlean.is-a.dev/devmozip`. 메신저 허용 Origin은 이 값에서 하위 경로를 떼어 쓰므로 따로 설정하지 않는다.
+- 카카오 콘솔 Redirect URI: `https://joostlean.is-a.dev/devmozip/api/auth/kakao/callback`.
+- 업로드 파일: 서버의 `/srv/DevMozip/public`(images·files)에 저장한다. 프로젝트를 받은 위치와 관계없이 같은 경로이며 compose.prod.yaml에서 정한다. 폴더 생성과 소유자 설정은 deploy/blue-green.sh가 한다. DB 백업에 포함되지 않으므로 따로 백업한다.
+- nginx 보안: 팀 nginx는 nginx2root(CVE-2026-123007 등 5건)가 수정된 1.30.9를 쓴다. HTTPS를 받는 호스트 nginx는 Docker 이미지와 별개이므로 서버에서 따로 업데이트한다. 배포판 패키지는 `nginx -v`에 이전 버전이 보여도 수정돼 있을 수 있어 패키지 버전으로 확인한다. CVE-2026-123007 수정 버전: Ubuntu 22.04 `1.18.0-6ubuntu14.23`, 24.04 `1.24.0-2ubuntu7.20`, 26.04 `1.28.3-2ubuntu1.13`, Debian 12 `1.22.1-9+deb12u12`, 13 `1.26.3-3+deb13u12`(2027-01-01 각 배포판 보안 페이지 기준).
+- 호스트 nginx 연결: 첫 배포를 마친 뒤 서버에서 root로 `bash deploy/setup-host.sh`를 실행한다. `joostlean.is-a.dev`의 기존 443 server 블록에 include 한 줄을 추가하고, 아래 경로(`/etc/nginx/snippets/devmozip.conf`)와 Cloudflare 접속 IP 복원 설정(`/etc/nginx/conf.d/cloudflare-realip.conf`)을 쓴다. 인증서와 루트 페이지는 바꾸지 않는다. 이전 파일은 `/root/devmozip-nginx-backup-<시각>`에 두고, nginx -t가 실패하면 모두 되돌린다. 443 블록이 정확히 하나가 아니면 아무것도 바꾸지 않고 멈춘다.
+
+| 호스트 nginx 경로 | 전달 대상 | 비고 |
+|---|---|---|
+| `= /devmozip/ws/messages` | `http://127.0.0.1:3002/ws/messages` | 하위 경로를 뗀다. Upgrade 헤더, 타임아웃 75초 |
+| `^~ /devmozip/images/` | `http://127.0.0.1:3002/images/` | 하위 경로를 뗀다 |
+| `= /devmozip`, `^~ /devmozip/` | `http://127.0.0.1:3002` | 경로를 그대로 넘긴다 |
+
+공통으로 Host, X-Real-IP, X-Forwarded-For, X-Forwarded-Proto, X-Forwarded-Host 헤더와 `client_max_body_size 11m`이 필요하다. 도메인이 Cloudflare를 거치므로 실제 접속 IP를 복원해야 비밀번호 재설정의 IP 제한이 사용자별로 동작한다.
+
 ## 현재 구성
 
 - 서버: team2@cloud.newlecture.com, Docker 프로젝트 이름 devmozip.

@@ -2347,6 +2347,37 @@ fix/149-file-serving에 최신 develop e3c7b11을 병합했다. docs/ai-progress
 
 미완료: 커밋·푸시하지 않아 develop의 CI/CD는 아직 실패 상태이며, 반영 뒤 CI 통과는 확인하지 않았다.
 
+## 2026-11-11 배포 서비스 소개 README 재작성
+
+사용자 제공 배포 주소 https://devmozip.newlecture.com 을 상단 서비스 링크로 배치하고 로고·기술 배지·HTML 기능 카드·협업 흐름·주요 경로·기술 구성·Mermaid 요청 흐름·폴더 구조·실행/테스트·문서 링크로 README를 재작성했다. 기존 프로토타입 전용 설명, API 없음·지원 미연결·패널티 미반영 등 오래된 설명과 공개 데모 계정/비밀번호를 제거했다. AI·결제의 외부 설정/테스트 채널 범위와 개인 Compose 준비 조건은 구분했다. 실행 코드·설정·배포 변경 없음.
+
+검증: README의 로컬 링크·이미지23개 존재 확인, HTML 태그 균형·git diff --check 통과. 최초 HTML 검사 스크립트가 self-closing img 태그를 잘못 처리해 오류가 났으며 검사기 보정 후 정상 확인했다. npm run build 성공(TypeScript 포함). 문서만 변경해 새 기능 테스트·백엔드 테스트는 실행하지 않았다. 웹 도구로 배포 URL 접근은 실패해 실제 사이트 렌더링과 GitHub README 시각 렌더링은 미검증이다. 커밋·푸시 없음.
+
+## 2026-11-11 README Tools·Git Graph·팀원 소개 추가
+
+사용자 제공 이미지의 김선아·최유리·윤주상·임재현 담당 내용을 4열 HTML 팀원 소개 표로 반영했다. 기술 구성에 Tools(Figma·Notion·Herdr)를 추가하고, 기능 브랜치→develop 통합→main 배포 운영 예시를 Mermaid gitGraph로 표현했다. 실제 커밋 이력 그래프와 구분해 예시임을 명시했다. 사용자 미제공 프로필 링크·직책은 임의로 추가하지 않았다.
+
+검증: README HTML 태그 균형·로컬 링크 존재·팀원4명/Tools 표기·git diff --check 확인. npm run build 성공(TypeScript 포함). 문서만 변경해 기능/백엔드 테스트는 실행하지 않았다. GitHub의 Mermaid·HTML 실제 시각 렌더링은 미검증. 커밋·푸시 없음.
+
+## 2026-11-11 README 실제 Git 이력·팀원 아바타·배포 캡처
+
+사용자 정정에 따라 브랜치 운영 예시를 제거하고 origin/main 58e756b·origin/develop a9e9bb0의 실제 최근25개 커밋·병합 연결을 이미지로 추가했다. git log 출력의 연결을 그대로 선·노드로 렌더링하며 25개 전체 SHA를 실제 이력과 대조했다. Python SVG 생성기·Playwright PNG 렌더러를 scripts에 추가해 갱신 가능하게 했다. 한글 글꼴을 포함한 브라우저 렌더링으로 PNG를 생성했다.
+
+팀원 김선아 @LuvZian·최유리 @ureeStar·윤주상 @JoostLean의 링크와 공개 아바타를 추가했다. 사용자 제공 @hdown1241은404였고 실제 저장소 기여자는 @hdown1241-commits로 확인되어, 사용자 추가 확인 후 임재현 계정은 @hdown1241-commits로 반영했다. 사진 원본은 docs/assets/readme에 보관한다.
+
+배포 https://devmozip.newlecture.com 의 공개 페이지에서 Playwright1440×1000으로 메인·프로젝트 목록·상세·개발자 탐색·프로필·SNS6개 화면을 직접 캡처하고 육안 확인했다. docs/assets/readme/capture-report.json에 경로·HTTP상태·제목·뷰포트를 기록했다. 이전 README의 /feed·/matching은 배포에서404라 소개 이미지에서 제외하고 실제 메뉴의 /feeds·/ai/matching 경로로 문서도 정정했다. 로그인·권한 우회·회원 데이터 변경은 하지 않았다. 상세 열람은 기존 조회수 정책에 따라 집계될 수 있다.
+
+검증: 모든 캡처 HTTP200·PNG1440×1000, 실제 커밋 SHA25개 일치, README 로컬 링크/HTML 태그·SVG XML·Python/Node 문법·git diff --check 확인. npm run build 성공(TypeScript 포함). 최초 아바타 검사에서 PIL 부재로 실패하여 표준 HTTP MIME 검사로 원본을 저장했다. 최초 SVG 미리보기는 시간 초과·한글 글꼴 누락을 확인했고 HTML/저장소 글꼴 PNG 렌더링으로 보정 후 정상 확인했다. 앱·백엔드 코드 변경 없어 기능 테스트·백엔드 테스트는 실행하지 않았다. GitHub README 전체 실제 렌더링은 미검증. 커밋·푸시 없음.
+
+## 2026-11-11 README 구성 정리·원격 전체 Git 이력 확대
+
+사용자 요청으로 README를 서비스 소개·기능 표·화면·기술·팀원·실행·협업·관련 문서로 간결하게 재구성했다. 상세 실행·시스템 구성과 긴 그래프는 펼쳐보기로 묶고 본문의 Mock 안내·폴더 표기를 제거했다. 실제 배포 화면의 목업 문구가 있는 메인 캡처는 소개 이미지에서 제외하고 프로젝트 탐색을 대표 화면으로 배치했다. 원본 캡처 파일·증거는 유지한다.
+
+기존25개 제한을 제거하고 origin 전체 원격 브랜치에서 도달 가능한354개 커밋을 git log --graph --date-order 순서로 누락 없이11개 PNG/SVG로 분할했다. scripts/render-readme-git-graph.py·.mjs를 갱신하고 docs/assets/readme/git-history/manifest.json에 전체 SHA·원격 참조·분할 정보를 보관했다. 기존 단일 그래프 이미지는 새 분할 이미지로 교체했다. README는 GitHub 전체 그래프 링크와 갱신 명령도 제공한다.
+
+검증: 원격 전체354개 SHA와11개 이미지의 SVG 커밋을 대조해 중복·누락0 확인. 전체 PNG 존재·폭1440 및 SVG XML/Python/Node 문법, README 로컬 경로·HTML 태그·목업 문구 부재·git diff --check 통과. 처음/마지막 그래프 육안 확인으로 최신 커밋부터 Initial commit까지 표시 확인. GitHub Markdown API에서 표·details·11개 이미지 참조 렌더링 확인(실제 PR 페이지의 이미지 로딩 확인은 아님). npm run build 성공(TypeScript 포함). 문서/이미지 생성기 변경으로 앱 기능·백엔드 테스트 미실행. 커밋·푸시 없음.
+
+README PR 준비: 최신 원격 확인으로 전체 Git 그래프를 357개 커밋/11장, main 4f1b2ed·develop 8463c18 기준으로 다시 생성했다.
 ## 2026-11-11 배포본 포트폴리오 쓰기 출처 검사 수정
 
 사용자 요청으로 배포본의 포트폴리오 이미지 업로드 403("같은 사이트에서 요청해 주세요.")과 프로필 포트폴리오 탭 이미지 표시 실패를 조사했다.
@@ -2364,3 +2395,116 @@ fix/149-file-serving에 최신 develop e3c7b11을 병합했다. docs/ai-progress
 - npm run build 성공, 변경 파일 ESLint 통과, git diff --check 통과. 백엔드 변경이 없어 backend 테스트는 실행하지 않았다.
 
 미완료: 커밋·푸시·배포하지 않았고 운영에서 수정본 업로드를 확인하지 않았다. 이전 형식 파일 표시는 코드가 아니라 운영 파일 문제다. 서버에서 public/files와 이전 색 backend 컨테이너의 /app/uploads/portfolio-files에 파일이 있는지 확인하고, 있으면 docs/portfolio-files-api.md "기존 파일 이관" 순서로 옮긴다. 어디에도 없으면 올린 환경의 파일을 복사하거나 수정 배포 뒤 다시 올려야 한다.
+
+README PR #155 최종 갱신 검증: develop 8463c18을 병합했고 충돌은 작업 기록의 추가 위치 한 곳이었다. 양쪽 기록을 모두 보존했다. 통합 후 npm run build 성공(TypeScript 포함), 함께 반영된 포트폴리오 출처 검사2개 파일/23개 테스트 통과. 전체 그래프357개 SHA/11장 중복·누락0, README 자산 경로와 본문 목업 문구 제거·git diff --check를 재확인했다. 앱 코드 신규 수정·백엔드 테스트 재실행 없음. 미추적 계획서·이슈 감사 문서는 제외했다.
+
+## 2027-01-01 서비스 주소 하위 경로(/devmozip) 대응
+
+사용자 요청으로 devmozip.newlecture.com에서 joostlean.is-a.dev/devmozip으로 옮기기 위한 코드만 수정했다. 구 서버 데이터는 옮기지 않기로 했다.
+
+- 프론트: lib/basePath.ts에 BASE_PATH·withBasePath·apiFetch를 추가하고 next.config.ts의 basePath로 쓴다. Next가 자동으로 붙이지 않는 브라우저 fetch, 이미지 src, 일반 a 태그, window.location 이동, 공유 주소, 카카오·결제 콜백의 Location에 적용했다. DB와 화면 상태의 경로(/images/..., /projects/...)에는 접두어를 넣지 않는다.
+- proxy.ts는 nextUrl을 복제해 로그인·홈 이동에 하위 경로를 유지한다. 운영 쿠키의 경로는 /devmozip으로 제한하고, 개발은 백엔드 8080 WebSocket에 쿠키를 보내야 해서 /를 유지한다.
+- 글꼴은 globals.css에서 상대 경로로 불러 빌드 결과물에 포함한다.
+- 백엔드: MessengerRealtimeProperties가 DOMAINNAME에서 하위 경로를 떼고 Origin을 비교한다. local 프로필의 비밀번호 재설정·결제 기본 주소를 http://localhost:3000/devmozip으로 바꿨다.
+- 배포: blue-green.sh의 헬스체크 경로와 WebSocket 확인 Origin, nginx/local.conf 경로를 바꿨다. nginx/server.conf와 compose.prod.yaml은 바꾸지 않았다.
+- 테스트: 경로 기대값을 새 주소로 바꾸고 basePath.test.ts(접두어 누락 검사 포함), proxy 하위 경로, MessengerRealtimePropertiesTest를 추가했다.
+
+변경 파일: frontend(app·components·lib·tests·proxy.ts·next.config.ts·README.md), MessengerRealtimeProperties.java, application.yaml, MailConfigurationIntegrationTest.java, MessengerRealtimePropertiesTest.java, deploy/blue-green.sh, scripts/test_blue_green.py, nginx/local.conf, .env.example, README.md, docs(deployment-operations·messenger-api·postgresql-development·setup-after-ai·ai-progress).
+
+검증:
+- 프론트 테스트 173개 파일 / 1,829개 통과, typecheck 통과, 변경 파일의 ESLint 오류 수 변화 없음(기존 3개).
+- 백엔드 ./gradlew test: 1,367개 중 2개 실패, 457개 건너뜀. 실패는 LocalPortfolioFileStorageTest·LocalProfileImageStorageTest의 심볼릭 링크 생성이 Windows 계정 권한으로 막힌 것이다.
+- 배포 스크립트 테스트 12개 통과(WSL).
+- npm run build: 컴파일과 페이지 94개 생성은 끝났으나 종료 코드 1. Next.js가 AI 에이전트 실행에서만 보안 업그레이드 안내로 멈추는 기능 때문이며, 같은 소스의 Docker 이미지 빌드는 성공했다.
+- 빌드 결과를 로컬에서 실행해 Chrome으로 확인: 로그인·콜백 이동 주소, 로고·글꼴, 메뉴 이동, /devmozip 밖 요청 0건, 정적 파일 404 0건. 백엔드 없이 확인했다.
+- 격리한 로컬 Docker에서 배포 스크립트 첫 배포, 헬스체크, 호스트 nginx 경로(HTTPS), WebSocket Origin 허용(401)·거절(403), 카카오 redirect_uri를 curl로 확인했다. 이 환경의 브라우저 확인은 원인 모를 499 응답으로 마치지 못했다.
+
+미완료: 로그인 후 화면, 이미지 업로드, 메신저 실시간 연결을 실제 브라우저와 백엔드로 확인하지 않았다. 새 서버 배포, 카카오 콘솔 등록, 커밋·푸시는 하지 않았다. 의존성 취약점은 아래 항목에서 처리했다. scripts/verify-*.mjs는 하위 경로로 확인하지 않았다. README의 서비스 링크는 배포 후 바꾼다.
+
+### Next.js 16.5.3 업그레이드와 취약 패키지 갱신
+
+사용자 요청으로 next와 eslint-config-next를 16.4.3에서 16.5.3으로 올리고, 함께 확인된 취약 패키지를 package.json의 기존 버전 범위 안에서 갱신했다: axios 1.21.0→1.23.0, sanitize-html 2.18.1→2.19.0, domutils 4.0.2→4.1.2, semver 6.3.1→6.3.2·7.8.5→7.8.6. 앱 코드는 바꾸지 않았다.
+
+변경 파일: frontend/package.json, frontend/package-lock.json, docs/ai-progress.md.
+
+검증(업그레이드 후 다시 실행):
+- 프론트 테스트 173개 파일 / 1,829개 통과, typecheck 통과, 변경 파일의 ESLint 오류 수 변화 없음(기존 3개).
+- npm run build 성공(종료 코드 0, 페이지 94개). 위에 적은 종료 코드 1은 더 이상 발생하지 않는다.
+- 빌드 결과를 로컬에서 실행해 Chrome으로 로그인·콜백 이동, 로고·글꼴, 메뉴 이동, /devmozip 밖 요청 0건, 정적 파일 404 0건을 다시 확인했다. 백엔드 없이 확인했다.
+- npm audit --omit=dev: 0건. 개발 도구 의존성에는 취약점이 남아 있다: 11건(critical 2: vite·cross-spawn, high 8: minimatch·js-yaml·typescript-eslint 계열 6, moderate 1: @isaacs/nonrecursive-glob-match). 운영 이미지에는 들어가지 않는 테스트·lint 도구이며 이번에 바꾸지 않았다.
+- Windows에서 셸의 현재 폴더가 소문자 c:\로 잡히면 Vitest가 "failed to find the runner"로 모두 실패한다. 업그레이드와 무관하며 대문자 C:\ 경로에서 실행하면 통과한다.
+
+미완료: 업그레이드 후 Docker 이미지 빌드와 백엔드를 연결한 화면 확인은 하지 않았다. 커밋·푸시·배포는 하지 않았다.
+
+### 운영 업로드 폴더를 /srv/DevMozip/public으로 변경
+
+사용자 요청으로 운영 서버의 업로드 저장 위치를 프로젝트 폴더의 public에서 /srv/DevMozip/public(images·files)으로 바꿨다. 컨테이너 안의 경로(/public)와 IMAGE_STORAGE·FILE_STORAGE, 로컬 실행의 기본값(../public)은 그대로다.
+
+- compose.prod.yaml: backend와 nginx의 연결 세 곳을 /srv/DevMozip/public으로 바꿨다.
+- deploy/blue-green.sh: 프로젝트 폴더에 public을 만들던 명령을 없애고, 연결된 컨테이너 안에서 images·files를 만들고 소유자를 바꾼다. 서버 경로는 compose.prod.yaml에만 있다.
+- nginx/server.conf는 주석만 고쳤다.
+
+변경 파일: compose.prod.yaml, deploy/blue-green.sh, nginx/server.conf, scripts/test_blue_green.py, docs(deployment-operations·feed-plan·portfolio-files-api·profile-local-images·ai-progress).
+
+검증: 배포 스크립트 테스트 14개 통과(WSL, 새 테스트 2개 포함), docker compose config로 세 연결 경로 확인(컨테이너는 만들지 않음), npm run build 성공. 백엔드 코드는 바꾸지 않아 백엔드 테스트는 실행하지 않았다.
+
+미완료: 실제 서버에서 폴더 생성·권한·업로드를 확인하지 않았다. 커밋·푸시·배포는 하지 않았다.
+
+### 팀 nginx 1.30.9 업그레이드 (nginx2root)
+
+사용자 요청으로 compose.prod.yaml의 팀 nginx 이미지를 1.27.5에서 1.30.9(2027-01-01 기준 안정판)로 올렸다. nginx2root 5건(CVE-2026-123007·123633·121810·123634·113425)은 1.30.7에서, 이후 공개된 취약점은 1.30.8·1.30.9에서 수정됐다. 팀 nginx 설정은 HTTP/2·HTTP/3·메일 프록시·변수 proxy_pass를 쓰지 않아 5건의 조건에 직접 해당하지는 않았다.
+
+- nginx 1.29.7부터 업스트림 연결 재사용이 기본값이라, nginx/server.conf의 프론트 전달 경로에 Connection: close를 적어 이전 동작을 유지했다. 프론트로 보내는 요청은 HTTP/1.0에서 1.1로 바뀐다.
+
+변경 파일: compose.prod.yaml, nginx/server.conf, docs(deployment-operations·ai-progress).
+
+검증: 격리한 임시 컨테이너에서 1.27.5와 1.30.9에 같은 요청을 보내 비교했다(가짜 프론트·백엔드). nginx -t, 화면 전달 헤더, /images/ 제공, /internal-files/ 직접 요청 404, X-Accel-Redirect 파일 전송, WebSocket 101, 3MB 업로드 200·12MB 413, 색 전환이 모두 같았다. 배포 스크립트 테스트 14개 통과, docker compose config 통과, npm run build 성공. 백엔드 코드는 바꾸지 않아 백엔드 테스트는 실행하지 않았다.
+
+미완료: 실제 Next.js·백엔드를 연결한 상태와 실제 서버에서는 확인하지 않았다. 호스트 nginx는 저장소 밖이라 서버에서 따로 업데이트해야 한다(docs/deployment-operations.md). 커밋·푸시·배포는 하지 않았다.
+
+### Campfire 알림 워크플로 삭제
+
+사용자 요청으로 .github/workflows/notify.yml을 지웠다. 포크(JoostLean/DevMozip)에는 CAMPFIRE_WEBHOOK_URL이 없어 푸시마다 실패하는 알림이며, 원격에서는 사용자가 먼저 비활성화했다. CI/CD(deploy.yml)는 바꾸지 않았다.
+
+변경 파일: .github/workflows/notify.yml(삭제), docs/ai-progress.md. 검증: 다른 파일의 참조는 과거 기록뿐임을 확인, npm run build 성공. 커밋·푸시는 하지 않았다.
+
+### setup-host.sh를 새 도메인용으로 변경
+
+사용자 요청으로 deploy/setup-host.sh를 joostlean.is-a.dev/devmozip 연결용으로 바꿨다. 새 서버에는 이 도메인의 443 server 블록과 인증서가 이미 있어, 가상 호스트를 만들고 Certbot을 실행하던 방식 대신 기존 블록에 include 한 줄만 추가한다.
+
+- 바꾸기 전에 3002 헬스체크, 현재 nginx 설정, 443 블록이 하나인지를 확인한다. 이전 파일을 보관하고 실패하면 모두 되돌린다. 다시 실행해도 include는 한 번만 들어간다.
+- real_ip_header 설정이 없을 때만 Cloudflare 주소 목록을 받아 실제 접속 IP를 복원한다.
+
+변경 파일: deploy/setup-host.sh, docs(deployment-operations·setup-after-ai·ai-progress).
+
+검증: 임시 Ubuntu 26.04 컨테이너의 nginx 1.28.3과 가짜 팀 nginx로 8가지를 확인했다. 정상 연결(루트 유지, 화면·이미지·WebSocket 경로, 9MB 200·12MB 413, IP 헤더 위조 차단), 재실행, 3002 중지, 경로 중복으로 nginx -t 실패 시 복구, 443 블록 없음·두 개, 한 줄 설정, Cloudflare 목록 수신 실패. npm run build 성공.
+
+미완료: 실제 서버의 nginx 설정은 보지 못했고 실행하지 않았다. 커밋·푸시·배포는 하지 않았다.
+
+### 자동 배포 폴더를 /opt/DevMozip으로 변경
+
+사용자가 서버에 `~/DevMozip` 바로가기를 만들지 않기로 해, 자동 배포가 새 서버의 프로젝트 폴더 `/opt/DevMozip`으로 바로 들어가게 했다.
+
+변경 파일: .github/workflows/deploy.yml(`cd` 경로 한 줄), docs(deployment-operations·setup-after-ai·ai-progress).
+
+검증: 워크플로 YAML 읽기와 배포 스크립트 문법 확인, npm run build 성공. 배포 스크립트 테스트는 커밋된 내용(LF)으로 14개 통과했다. Windows 작업 폴더에서 그대로 실행하면 CRLF 줄바꿈 때문에 12개가 실패하며, 이번 변경과 무관하다.
+
+미완료: 실제 서버에서 실행하지 않았다. 커밋·푸시·배포는 하지 않았다.
+
+### 로컬 개발은 하위 경로 없이 실행
+
+사용자 요청으로 `/devmozip` 하위 경로를 배포본에만 적용했다. 로컬 개발 주소는 http://localhost:3000 이다.
+
+- frontend/lib/basePath.ts: `next dev`(NODE_ENV=development)에서는 `BASE_PATH`가 빈 값이고, `next build` 결과물은 그대로 `/devmozip`이다. 로컬에서도 `npm run build && npm start`는 배포본이므로 `/devmozip`이 붙는다.
+- backend application.yaml: local 프로필의 비밀번호 재설정·결제 기본 주소를 http://localhost:3000 으로 되돌렸다.
+- nginx/local.conf: 로컬 HTTPS의 이미지·WebSocket 경로에서 하위 경로를 뺐다. 배포용 nginx/server.conf, deploy/, compose.prod.yaml은 바꾸지 않았다.
+
+변경 파일: frontend/lib/basePath.ts, frontend/lib/basePath.test.ts, backend application.yaml, MailConfigurationIntegrationTest.java, nginx/local.conf, .env.example, README.md, frontend/README.md, docs(deployment-operations·postgresql-development·setup-after-ai·ai-progress).
+
+검증:
+- 프론트 테스트 173개 파일 / 1,830개 통과(새 테스트 1개), typecheck·변경 파일 ESLint 통과, npm run build 성공.
+- `next dev`: `/`·`/login` 200, 보호 페이지는 `/login`으로 이동, `/devmozip` 404. 로그인 화면의 주소에 하위 경로 0건.
+- `next start`(배포 빌드): `/devmozip`·`/devmozip/login`·로고 200, 하위 경로 없는 주소 404.
+- 백엔드 ./gradlew test: 1,347개 중 2개 실패, 437개 건너뜀. 실패는 Windows 계정 권한으로 심볼릭 링크를 만들지 못하는 기존 2개(LocalPortfolioFileStorageTest·LocalProfileImageStorageTest)다.
+
+미완료: 로컬에서 백엔드를 연결한 로그인·메신저·카카오 로그인과 nginx/local.conf의 로컬 HTTPS는 확인하지 않았다. 커밋·푸시·배포는 하지 않았다.

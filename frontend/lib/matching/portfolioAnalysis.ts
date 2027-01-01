@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/basePath';
 import type { AiPortfolioAnalysis } from '@/types/aiPortfolioAnalysis';
 import { AiApiError } from './aiApi';
 
@@ -34,7 +35,7 @@ export function parsePortfolioAnalysis(value: unknown, id: number): AiPortfolioA
 }
 export async function fetchPortfolioAnalysis(id: number, method: 'GET' | 'POST', signal: AbortSignal): Promise<AiPortfolioAnalysis> {
     if (!Number.isSafeInteger(id) || id <= 0) throw new AiApiError(400, '추천 결과 ID를 확인해 주세요.');
-    const response = await fetch(`/api/ai/recommendations/${id}/detailed-analysis`, { method, cache: 'no-store', signal,
+    const response = await apiFetch(`/api/ai/recommendations/${id}/detailed-analysis`, { method, cache: 'no-store', signal,
         ...(method === 'POST' ? { headers: { 'Content-Type': 'application/json' }, body: '{}' } : {}) });
     const body = await response.json();
     if (!response.ok) throw new AiApiError(response.status, typeof body?.message === 'string' ? body.message : '상세 분석 요청에 실패했습니다.');

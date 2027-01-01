@@ -14,6 +14,16 @@ describe('BFF proxy', () => {
         expect(location.pathname).toBe('/login');
         expect(location.searchParams.get('next')).toBe('/messages?userId=user');
     });
+    it('사이트 하위 경로를 빼고 화면을 판단하며 이동 주소에는 다시 붙인다', async () => {
+        const deployed = (path: string, cookie = '') => new NextRequest(`https://devmozip.test/devmozip${path}`, { headers: { cookie }, nextConfig: { basePath: '/devmozip' } });
+        const login = new URL((await proxy(deployed('/messages?userId=user'))).headers.get('location')!);
+        expect(login.pathname).toBe('/devmozip/login');
+        expect([...login.searchParams]).toEqual([['next', '/messages?userId=user']]);
+        const home = new URL((await proxy(deployed('/admin/users?page=2', `${ACCESS_COOKIE}=${jwt('USER')}`))).headers.get('location')!);
+        expect(home.pathname + home.search).toBe('/devmozip');
+        await proxy(deployed('/api/health', `${REFRESH_COOKIE}=refresh`));
+        expect(refreshAccessToken).not.toHaveBeenCalled();
+    });
     it('AI 입력 화면은 비로그인도 열고 서버 저장 인증은 백엔드에 맡긴다', async () => {
         expect((await proxy(request('/ai/matching'))).headers.get('location')).toBeNull();
         const allowed = await proxy(request('/ai/matching', `${ACCESS_COOKIE}=${jwt('USER')}`));

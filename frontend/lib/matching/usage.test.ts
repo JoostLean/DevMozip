@@ -18,7 +18,7 @@ describe('AI 서버 사용량', () => {
         const fetcher = vi.fn().mockResolvedValue(Response.json(usage)); vi.stubGlobal('fetch', fetcher);
         const signal = new AbortController().signal;
         expect(await fetchAiUsage(signal)).toEqual(usage);
-        expect(fetcher).toHaveBeenCalledWith('/api/ai/usage', { cache: 'no-store', signal });
+        expect(fetcher).toHaveBeenCalledWith('/devmozip/api/ai/usage', { cache: 'no-store', signal });
     });
     it('실패를 0회 사용으로 표시하지 않는다', async () => {
         vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({}, { status: 401 })));

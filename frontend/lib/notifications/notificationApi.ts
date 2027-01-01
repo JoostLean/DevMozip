@@ -1,3 +1,4 @@
+import { apiFetch } from '@/lib/basePath';
 import type {
     ApiNotification, NotificationListQuery, NotificationPage, NotificationReadAllResult, NotificationReadResult,
     NotificationReview, NotificationReviewStatus, NotificationTab,
@@ -137,7 +138,7 @@ export class NotificationRequestError extends Error {
 }
 
 async function request<T>(path: string, init: RequestInit, parse: (value: unknown) => T, fallback: string): Promise<T> {
-    const response = await fetch(path, { cache: 'no-store', ...init });
+    const response = await apiFetch(path, { cache: 'no-store', ...init });
     if (!response.ok) {
         const body = await response.json().catch(() => null);
         throw new NotificationRequestError(response.status, typeof body?.message === 'string' ? body.message : fallback);
