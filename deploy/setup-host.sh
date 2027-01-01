@@ -10,7 +10,6 @@ DOMAIN=joostlean.is-a.dev
 PORT=3002                                             # 팀 nginx. .env 의 TEAM_PORT 와 같아야 한다
 HEALTH=/devmozip/api/health
 SNIPPET=/etc/nginx/snippets/devmozip.conf
-PROXY_SNIPPET=/etc/nginx/snippets/devmozip-proxy.conf
 REAL_IP=/etc/nginx/conf.d/cloudflare-realip.conf
 
 log() { printf '[setup-host] %s\n' "$*"; }
@@ -146,24 +145,21 @@ print('real_ip_header CF-Connecting-IP;')
 PY
 fi
 
-cat > "$WORK/proxy" <<'NGINX'
-# deploy/setup-host.sh 가 쓴다. devmozip.conf 의 각 경로가 함께 쓰는 설정
-proxy_http_version 1.1;
-proxy_set_header Host $http_host;
-proxy_set_header X-Real-IP $remote_addr;
-proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-proxy_set_header X-Forwarded-Proto $scheme;
-proxy_set_header X-Forwarded-Host $http_host;
-# 업로드 요청 크기. 팀 nginx(nginx/server.conf)와 같은 값이다. 기본값 1MB로는 게시글 이미지 3장을 올릴 수 없다
-client_max_body_size 11m;
-NGINX
-
 cat > "$WORK/devmozip" <<'NGINX'
 # deploy/setup-host.sh 가 쓴다. joostlean.is-a.dev 의 443 server 블록이 include 한다
+# 헤더와 업로드 크기는 경로마다 적는다. location 에 proxy_set_header 가 하나라도 있으면 바깥 설정을 물려받지 않는다
+# 업로드 크기 11m 은 팀 nginx(nginx/server.conf)와 같은 값이다. 기본값 1MB로는 게시글 이미지 3장을 올릴 수 없다
+
 # 메신저 WebSocket. 팀 nginx 의 경로에는 /devmozip 이 없어 떼고 보낸다. 타임아웃은 서버 ping(30초)보다 길게 둔다
 location = /devmozip/ws/messages {
     proxy_pass http://127.0.0.1:3002/ws/messages;
-    include /etc/nginx/snippets/devmozip-proxy.conf;
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host $http_host;
+    client_max_body_size 11m;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection "upgrade";
     proxy_read_timeout 75s;
@@ -172,16 +168,34 @@ location = /devmozip/ws/messages {
 # 업로드 이미지. 팀 nginx 의 /images/ 로 보낸다
 location ^~ /devmozip/images/ {
     proxy_pass http://127.0.0.1:3002/images/;
-    include /etc/nginx/snippets/devmozip-proxy.conf;
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host $http_host;
+    client_max_body_size 11m;
 }
 # 화면과 API. Next.js 의 basePath 가 /devmozip 이라 경로를 그대로 보낸다
 location = /devmozip {
     proxy_pass http://127.0.0.1:3002;
-    include /etc/nginx/snippets/devmozip-proxy.conf;
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host $http_host;
+    client_max_body_size 11m;
 }
 location ^~ /devmozip/ {
     proxy_pass http://127.0.0.1:3002;
-    include /etc/nginx/snippets/devmozip-proxy.conf;
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host $http_host;
+    client_max_body_size 11m;
 }
 NGINX
 
@@ -197,7 +211,6 @@ put() {
   cat "$1" > "$2"
 }
 umask 022
-put "$WORK/proxy" "$PROXY_SNIPPET"
 put "$WORK/devmozip" "$SNIPPET"
 if [ -s "$WORK/realip" ]; then put "$WORK/realip" "$REAL_IP"; fi
 if [ -n "$SITE" ]; then
