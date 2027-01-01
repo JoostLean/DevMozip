@@ -2508,3 +2508,13 @@ README PR #155 최종 갱신 검증: develop 8463c18을 병합했고 충돌은 �
 - 백엔드 ./gradlew test: 1,347개 중 2개 실패, 437개 건너뜀. 실패는 Windows 계정 권한으로 심볼릭 링크를 만들지 못하는 기존 2개(LocalPortfolioFileStorageTest·LocalProfileImageStorageTest)다.
 
 미완료: 로컬에서 백엔드를 연결한 로그인·메신저·카카오 로그인과 nginx/local.conf의 로컬 HTTPS는 확인하지 않았다. 커밋·푸시·배포는 하지 않았다.
+
+### 호스트 nginx 스니펫을 devmozip.conf 한 파일로 정리
+
+PR #1 병합(2a2962b)으로 새 서버 첫 배포가 성공했고, https://joostlean.is-a.dev/devmozip 이 연결된 것을 공개 주소로 확인했다(health 200, 로그인 화면 200, WebSocket 경로 401). 사용자 요청으로 deploy/setup-host.sh가 쓰던 `snippets/devmozip-proxy.conf`를 없애고 그 내용을 `/etc/nginx/snippets/devmozip.conf`에 합쳤다.
+
+공통 헤더와 업로드 크기는 경로 4개에 각각 적었다. server 블록에 한 번만 두면 기존 루트 페이지에도 적용되고, WebSocket 경로는 자체 proxy_set_header가 있어 물려받지 못한다.
+
+변경 파일: deploy/setup-host.sh, docs/ai-progress.md.
+
+검증: 임시 컨테이너(Ubuntu 26.04)의 실제 nginx에서 두 파일 상태와 비교했다. 5개 경로의 응답·전달 헤더와 업로드 크기 제한(10MB 통과, 12MB 413)이 같았다. 이미 연결된 서버를 바꾸는 명령, 새 스크립트 재실행, 처음부터 실행도 확인했다. npm run build 성공.
