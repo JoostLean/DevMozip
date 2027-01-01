@@ -13,7 +13,7 @@
 
 <br />
 
-<a href="https://devmozip.newlecture.com"><img src="https://img.shields.io/badge/서비스_바로가기-00AFC1?style=for-the-badge&amp;logo=googlechrome&amp;logoColor=white" alt="DevMozip 서비스 바로가기" /></a>
+<a href="https://joostlean.is-a.dev/devmozip"><img src="https://img.shields.io/badge/서비스_바로가기-00AFC1?style=for-the-badge&amp;logo=googlechrome&amp;logoColor=white" alt="DevMozip 서비스 바로가기" /></a>
 <a href="https://github.com/likelion-backendschool-9th/DevMozip/issues"><img src="https://img.shields.io/badge/Issues-7955DF?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="GitHub Issues" /></a>
 
 [서비스 소개](#서비스-소개) · [주요 기능](#주요-기능) · [서비스 화면](#서비스-화면) · [기술 스택](#기술-스택) · [팀원 소개](#팀원-소개) · [시작하기](#시작하기) · [Git History](#git-history)
@@ -306,6 +306,6 @@ node scripts/render-readme-git-graph.mjs
 
 **좋은 동료와 시작한 프로젝트가, 다음 기회가 되도록.**
 
-[DevMozip 시작하기 →](https://devmozip.newlecture.com)
+[DevMozip 시작하기 →](https://joostlean.is-a.dev/devmozip)
 
 </div>
